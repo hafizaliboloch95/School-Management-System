@@ -1,0 +1,5 @@
+{
+  "name": "School Management System - Auth UI",
+  "description": "A secure and modern authentication frontend for a School Management System. It features multi-role login, password management, session timeout warnings, and account lockout notifications, all built with React and Tailwind CSS.",
+  "requestFramePermissions": []
+}
