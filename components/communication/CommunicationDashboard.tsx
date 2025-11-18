@@ -1,15 +1,20 @@
-
 import React, { useState } from 'react';
 import Icon from '../common/Icon';
 import NoticeBoard from './NoticeBoard';
+import MessagingClient from './MessagingClient';
+import EventsCalendar from './EventsCalendar';
 
-type CommunicationView = 'notices' | 'announcements' | 'messaging' | 'events';
+type CommunicationView = 'notices' | 'messaging' | 'events' | 'announcements';
 
 const CommunicationDashboard: React.FC = () => {
-    const [view, setView] = useState<CommunicationView>('notices');
+    const [view, setView] = useState<CommunicationView>('messaging');
 
     const renderContent = () => {
         switch (view) {
+            case 'messaging':
+                return <MessagingClient />;
+            case 'events':
+                return <EventsCalendar />;
             case 'notices':
             default:
                 return <NoticeBoard />;
@@ -18,9 +23,9 @@ const CommunicationDashboard: React.FC = () => {
 
     const tabs: { id: CommunicationView, name: string, icon: 'clipboard-list' | 'megaphone' | 'message-square' | 'calendar' }[] = [
         { id: 'notices', name: 'Notice Board', icon: 'clipboard-list' },
-        { id: 'announcements', name: 'Announcements', icon: 'megaphone' },
         { id: 'messaging', name: 'Internal Messaging', icon: 'message-square' },
         { id: 'events', name: 'Events Calendar', icon: 'calendar' },
+        { id: 'announcements', name: 'Announcements', icon: 'megaphone' },
     ];
 
     return (
@@ -46,7 +51,8 @@ const CommunicationDashboard: React.FC = () => {
                         ))}
                     </nav>
                 </div>
-                <div className="p-6">
+                {/* Remove padding on mobile for full-width components like chat */}
+                <div className="p-0 sm:p-6">
                     {renderContent()}
                 </div>
             </div>

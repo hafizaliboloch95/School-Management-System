@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
-import { AuthView, User, SessionInfo, UserStatus } from './types';
+import { AuthView, User, SessionInfo } from './types';
 import * as authService from './services/authService';
 import AuthCard from './components/auth/AuthCard';
 import LoginForm from './components/auth/LoginForm';
@@ -8,6 +7,8 @@ import ForgotPasswordForm from './components/auth/ForgotPasswordForm';
 import ResetPasswordForm from './components/auth/ResetPasswordForm';
 import Dashboard from './components/dashboard/Dashboard';
 import SessionTimeoutModal from './components/modals/SessionTimeoutModal';
+import MFAForm from './components/auth/MFAForm';
+import CookieConsentBanner from './components/common/CookieConsentBanner';
 
 const SESSION_WARNING_TIME = 2 * 60 * 1000; // 2 minutes in milliseconds
 
@@ -17,6 +18,7 @@ const App: React.FC = () => {
   const [authView, setAuthView] = useState<AuthView>('login');
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [pendingMfaUser, setPendingMfaUser] = useState<User | null>(null);
 
   const [isTimeoutModalOpen, setIsTimeoutModalOpen] = useState(false);
   const [sessionCountdown, setSessionCountdown] = useState(0);
@@ -25,6 +27,7 @@ const App: React.FC = () => {
     authService.logout();
     setUser(null);
     setSession(null);
+    setPendingMfaUser(null);
     setIsTimeoutModalOpen(false);
     setAuthView('login');
   }, []);
@@ -93,14 +96,39 @@ const App: React.FC = () => {
 
   const handleLogin = async (email: string, pass: string, remember: boolean) => {
     const result = await authService.login(email, pass, remember);
-    if (result.success && result.user && result.session) {
-      setUser(result.user);
-      setSession(result.session);
+    if (result.success) {
+      if (result.mfaRequired && result.user) {
+        setPendingMfaUser(result.user);
+      } else if (result.user && result.session) {
+        setUser(result.user);
+        setSession(result.session);
+      }
     }
     return { success: result.success, message: result.message, lockoutUntil: result.lockoutUntil };
   };
 
+  const handleMfaVerification = async (code: string) => {
+    if (!pendingMfaUser) return { success: false, message: "No user found for MFA verification." };
+    
+    const result = await authService.verifyMfa(pendingMfaUser, code, !!localStorage.getItem('session'));
+    if (result.success && result.session) {
+      setUser(pendingMfaUser);
+      setSession(result.session);
+      setPendingMfaUser(null);
+      return { success: true, message: "MFA successful!" };
+    }
+    return { success: false, message: result.message };
+  };
+
   const renderAuthView = () => {
+    if (pendingMfaUser) {
+        return (
+            <AuthCard title="Two-Factor Authentication">
+                <MFAForm onVerify={handleMfaVerification} email={pendingMfaUser.email} />
+            </AuthCard>
+        );
+    }
+
     switch (authView) {
       case 'login':
         return (
@@ -116,7 +144,6 @@ const App: React.FC = () => {
         );
       case 'reset-password':
         if (!resetToken) {
-          // Handle case where token is missing
           setAuthView('login');
           return null;
         }
@@ -140,6 +167,7 @@ const App: React.FC = () => {
 
   return (
     <main>
+      <CookieConsentBanner />
       <SessionTimeoutModal
         isOpen={isTimeoutModalOpen}
         countdown={sessionCountdown}

@@ -8,8 +8,6 @@ const createMockUser = (role: UserRole, id: string): User => {
     const firstName = faker.person.firstName();
     const lastName = faker.person.lastName();
     const fullName = `${firstName} ${lastName}`;
-    // Manually create a username to bypass the problematic faker.internet.userName() function.
-    // This format is similar to what the original function would produce.
     const username = `${firstName.toLowerCase()}_${lastName.toLowerCase()}${faker.number.int({ max: 999 })}`;
 
     return {
@@ -58,9 +56,7 @@ const createMockStudent = (id: string): Student => {
             { parentId: `par-m-${id}`, userId: motherUser.id, user: motherUser, relationship: 'mother', isPrimaryContact: false },
         ],
         documents: [
-            // FIX: Use DocumentType enum instead of string literals
             { documentId: `doc-bc-${id}`, documentType: DocumentType.BIRTH_CERTIFICATE, fileName: 'birth_cert.pdf', filePath: '#', uploadedAt: faker.date.past().toISOString() },
-            // FIX: Use DocumentType enum instead of string literals
             { documentId: `doc-ph-${id}`, documentType: DocumentType.PHOTO, fileName: 'photo.jpg', filePath: '#', uploadedAt: faker.date.past().toISOString() },
         ],
         disciplinaryRecords: [],

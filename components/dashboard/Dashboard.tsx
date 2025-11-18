@@ -1,6 +1,5 @@
-
-import React, { useState } from 'react';
-import { User } from '../../types';
+import React, { useState, useEffect } from 'react';
+import { User, UserRole } from '../../types';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import StudentDirectory from '../students/StudentDirectory';
@@ -13,19 +12,70 @@ import HRDashboard from '../hr/HRDashboard';
 import LibraryDashboard from '../library/LibraryDashboard';
 import MainDashboard from './MainDashboard';
 import CommunicationDashboard from '../communication/CommunicationDashboard';
+import ExamsDashboard from '../exams/ExamsDashboard';
+import AnalyticsDashboard from '../analytics/AnalyticsDashboard';
+import SchoolBot from '../ai/SchoolBot';
+import SecurityDashboard from '../security/SecurityDashboard';
+import IntegrationsDashboard from '../integrations/IntegrationsDashboard';
+import GamificationDashboard from '../gamification/GamificationDashboard';
+import TestingDashboard from '../testing/TestingDashboard';
+import * as feeService from '../../services/feeService';
+import * as attendanceService from '../../services/attendanceService';
+import * as examService from '../../services/examService';
 
 interface DashboardProps {
   user: User;
   onLogout: () => void;
 }
 
-type MainView = 'dashboard' | 'students' | 'academics' | 'attendance' | 'finance' | 'hr' | 'library' | 'communication';
+type MainView = 'dashboard' | 'students' | 'academics' | 'attendance' | 'finance' | 'hr' | 'library' | 'communication' | 'exams' | 'analytics' | 'security' | 'integrations' | 'gamification' | 'testing';
 type StudentSubView = 'directory' | 'profile' | 'register';
 
 const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
-  const [mainView, setMainView] = useState<MainView>('dashboard');
+  const [mainView, setMainView] = useState<MainView>(user.role === UserRole.PARENT ? 'dashboard' : 'dashboard');
   const [studentView, setStudentView] = useState<StudentSubView>('directory');
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [activeChildId, setActiveChildId] = useState<string | null>(user.role === UserRole.PARENT && user.profile.children && user.profile.children.length > 0 ? user.profile.children[0].id : null);
+  const [isBotOpen, setIsBotOpen] = useState(false);
+  const [userContext, setUserContext] = useState('');
+
+  const isAdmin = user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.SUPER_ADMIN;
+
+
+  useEffect(() => {
+    const buildUserContext = async () => {
+        let context = `User Name: ${user.profile.fullName}\nUser Role: ${user.role}\n`;
+        const targetStudentId = user.role === UserRole.PARENT ? activeChildId : (user.role === UserRole.STUDENT ? user.id.replace('user-student-', 'stu-') : null);
+
+        if (targetStudentId) {
+            try {
+                const feeSummary = await feeService.getStudentFeeSummary(targetStudentId);
+                const attendanceAnalytics = await attendanceService.getAttendanceAnalytics(); // Simplified for demo
+                const exams = await examService.getExams();
+                const upcomingExam = exams.find(e => e.status === 'upcoming' || e.status === 'live');
+                
+                context += `Student ID: ${targetStudentId}\n`;
+                if (feeSummary) {
+                    context += `Fee Due: ₹${feeSummary.totalDue.toLocaleString()}\n`;
+                }
+                if (attendanceAnalytics) {
+                    // This is a mock since we don't have per-student analytics endpoint yet
+                    const mockStudentAttendance = attendanceAnalytics.defaulterList.find(s => s.studentId === targetStudentId)?.percentage || 95;
+                    context += `Attendance Percentage: ${mockStudentAttendance}%\n`;
+                }
+                 if (upcomingExam) {
+                    context += `Next Exam: ${upcomingExam.name} on ${upcomingExam.date}\n`;
+                }
+            } catch (e) {
+                console.error("Failed to build user context", e);
+            }
+        }
+        setUserContext(context);
+    };
+
+    buildUserContext();
+  }, [user, activeChildId]);
 
   const handleViewStudent = (studentId: string) => {
     setSelectedStudentId(studentId);
@@ -42,6 +92,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
   };
 
   const renderStudentContent = () => {
+    // Parent view is now handled by the main dashboard content renderer
     switch (studentView) {
       case 'profile':
         return <StudentProfile studentId={selectedStudentId!} onBack={handleBackToDirectory} />;
@@ -54,8 +105,19 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
   };
 
   const renderContent = () => {
+    // If parent and a child is selected, show student profile regardless of main view
+    if (user.role === UserRole.PARENT && activeChildId) {
+        // Here you could decide which view to show. For now, we show main dashboard.
+        // A parent might have their own dashboard widgets, and a specific student view.
+        // Let's assume for now they see the main dashboard with their child's context.
+    }
+
     switch(mainView) {
         case 'dashboard':
+             if (user.role === UserRole.PARENT && activeChildId) {
+                // Special parent dashboard view could go here, for now showing student profile
+                return <StudentProfile studentId={activeChildId} onBack={() => {}} isParentView={true} />;
+            }
             return <MainDashboard user={user} />;
         case 'communication':
             return <CommunicationDashboard />;
@@ -66,18 +128,30 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
         case 'attendance':
             return <AttendanceDashboard />;
         case 'finance':
-            return <FeeDashboard />;
+            return isAdmin ? <FeeDashboard /> : null;
         case 'hr':
-            return <HRDashboard />;
+            return isAdmin ? <HRDashboard /> : null;
         case 'library':
             return <LibraryDashboard />;
+        case 'exams':
+            return <ExamsDashboard />;
+        case 'analytics':
+            return isAdmin ? <AnalyticsDashboard /> : null;
+        case 'security':
+            return isAdmin ? <SecurityDashboard /> : null;
+        case 'integrations':
+            return isAdmin ? <IntegrationsDashboard /> : null;
+        case 'gamification':
+            return <GamificationDashboard />;
+        case 'testing':
+            return isAdmin ? <TestingDashboard /> : null;
         default:
             return <MainDashboard user={user} />;
     }
   }
 
   const NavLink: React.FC<{
-    iconName: 'home' | 'user' | 'calendar' | 'clock' | 'dollar-sign' | 'briefcase' | 'book-open' | 'megaphone';
+    iconName: 'home' | 'user' | 'calendar' | 'clock' | 'dollar-sign' | 'briefcase' | 'book-open' | 'megaphone' | 'award' | 'trending-up' | 'shield' | 'zap' | 'star' | 'vial';
     label: string;
     viewName: MainView;
   }> = ({ iconName, label, viewName }) => {
@@ -88,6 +162,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             onClick={(e) => {
                 e.preventDefault();
                 setMainView(viewName);
+                setIsSidebarOpen(false);
             }}
             className={`flex items-center p-2 text-base font-normal rounded-lg transition-colors ${
                 isActive ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-700'
@@ -98,11 +173,34 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
         </a>
     );
   };
-
+  
+  const ChildSwitcher: React.FC = () => {
+    if (user.role !== UserRole.PARENT || !user.profile.children || user.profile.children.length < 1) {
+        return null;
+    }
+    return (
+        <div className="p-2 md:p-0 mb-4 md:mb-0">
+            <label htmlFor="child-switcher" className="sr-only">Select Child</label>
+            <select
+                id="child-switcher"
+                value={activeChildId || ''}
+                onChange={(e) => setActiveChildId(e.target.value)}
+                className="w-full p-2 bg-gray-800 border-gray-700 rounded-md text-white focus:ring-purple-500 focus:border-purple-500"
+            >
+                {user.profile.children.map(child => (
+                    <option key={child.id} value={child.id}>{child.name} - {child.class}</option>
+                ))}
+            </select>
+        </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white flex">
-      <aside className="w-64 bg-gray-800 p-4 flex flex-col">
+      {/* Overlay for mobile */}
+      {isSidebarOpen && <div onClick={() => setIsSidebarOpen(false)} className="fixed inset-0 bg-black/50 z-10 md:hidden"></div>}
+
+      <aside className={`fixed md:relative top-0 left-0 h-full w-64 bg-gray-800 p-4 flex flex-col z-20 transform transition-transform md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-white">SMS</h1>
             <p className="text-sm text-purple-400">School Management</p>
@@ -110,13 +208,23 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
         <nav className="flex-1 space-y-2">
             <NavLink iconName="home" label="Dashboard" viewName="dashboard" />
             <NavLink iconName="megaphone" label="Communication" viewName="communication" />
+            <NavLink iconName="star" label="Gamification" viewName="gamification" />
             <hr className="border-gray-700 my-2" />
-            <NavLink iconName="user" label="Students" viewName="students" />
+            
+            { isAdmin && <NavLink iconName="user" label="Students" viewName="students" /> }
             <NavLink iconName="calendar" label="Academics" viewName="academics" />
+            <NavLink iconName="award" label="Exams" viewName="exams" />
             <NavLink iconName="clock" label="Attendance" viewName="attendance" />
-            <NavLink iconName="dollar-sign" label="Finance" viewName="finance" />
-            <NavLink iconName="briefcase" label="Human Resources" viewName="hr" />
+            
+            { isAdmin && <NavLink iconName="dollar-sign" label="Finance" viewName="finance" /> }
+            { isAdmin && <NavLink iconName="briefcase" label="Human Resources" viewName="hr" />}
+            
             <NavLink iconName="book-open" label="Library" viewName="library" />
+            
+            { isAdmin && <NavLink iconName="trending-up" label="Analytics" viewName="analytics" />}
+            { isAdmin && <NavLink iconName="shield" label="Security" viewName="security" />}
+            { isAdmin && <NavLink iconName="zap" label="Integrations" viewName="integrations" />}
+            { isAdmin && <NavLink iconName="vial" label="Testing" viewName="testing" />}
         </nav>
         <div className="mt-auto">
              <div className="flex items-center space-x-3 p-2 border-t border-gray-700 pt-4">
@@ -131,9 +239,31 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             </Button>
         </div>
       </aside>
-      <main className="flex-1 p-6 overflow-auto">
-        {renderContent()}
-      </main>
+      <div className="flex-1 flex flex-col relative">
+        <header className="md:hidden bg-gray-800 p-4 flex justify-between items-center sticky top-0 z-10">
+            <button onClick={() => setIsSidebarOpen(true)}>
+                <Icon name="menu" className="w-6 h-6" />
+            </button>
+             <h1 className="text-xl font-bold text-white">SMS</h1>
+             <div className="w-6"></div>
+        </header>
+        <main className="flex-1 p-2 md:p-6 overflow-auto">
+            {user.role === UserRole.PARENT && <ChildSwitcher />}
+            <div className={user.role === UserRole.PARENT ? 'mt-4 md:mt-0' : ''}>
+                {renderContent()}
+            </div>
+        </main>
+        
+        <button 
+            onClick={() => setIsBotOpen(true)}
+            className="fixed bottom-6 right-6 bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-full shadow-lg z-30 transition-transform hover:scale-110"
+            aria-label="Open SchoolBot"
+        >
+            <Icon name="cpu" className="w-8 h-8"/>
+        </button>
+
+        {isBotOpen && <SchoolBot userContext={userContext} onClose={() => setIsBotOpen(false)} />}
+      </div>
     </div>
   );
 };

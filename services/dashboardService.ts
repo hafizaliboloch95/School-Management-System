@@ -1,4 +1,3 @@
-
 import { faker } from 'https://cdn.skypack.dev/@faker-js/faker';
 import {
     UserRole,
@@ -48,16 +47,16 @@ const getSchoolAdminDashboard = (): DashboardLayoutResponse => {
             }
         },
         {
-            id: 'kpi-staff',
-            name: 'Total Staff',
+            id: 'kpi-at-risk',
+            name: 'At-Risk Students',
             type: 'kpi_card',
             position: { x: 9, y: 0, w: 3, h: 2 },
             data: {
-                value: '85',
-                change: '+2 new hires',
-                trend: 'neutral',
-                icon: 'briefcase',
-                color: 'red'
+                value: '18',
+                change: '3 new this week',
+                trend: 'down',
+                icon: 'alert-triangle',
+                color: 'yellow'
             }
         },
         {
@@ -104,11 +103,15 @@ const getSchoolAdminDashboard = (): DashboardLayoutResponse => {
             position: { x: 0, y: 6, w: 6, h: 5 },
             data: {
                 headers: ['Student Name', 'Class', 'Amount Due'],
-                rows: Array.from({ length: 5 }, () => ({
-                    name: faker.person.fullName(),
-                    class: `Grade ${faker.number.int({ min: 8, max: 12 })}-${faker.helpers.arrayElement(['A', 'B', 'C'])}`,
-                    amount: `₹${faker.number.int({ min: 5000, max: 25000 }).toLocaleString('en-IN')}`
-                }))
+                rows: Array.from({ length: 5 }, () => {
+                    const firstName = faker.person.firstName();
+                    const lastName = faker.person.lastName();
+                    return {
+                        name: `${firstName} ${lastName}`,
+                        class: `Grade ${faker.number.int({ min: 8, max: 12 })}-${faker.helpers.arrayElement(['A', 'B', 'C'])}`,
+                        amount: `₹${faker.number.int({ min: 5000, max: 25000 }).toLocaleString('en-IN')}`
+                    };
+                })
             }
         },
         {

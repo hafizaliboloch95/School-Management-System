@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import TimetableManager from './TimetableManager';
 import ClassManager from './ClassManager';
@@ -34,7 +35,7 @@ const AcademicDashboard: React.FC = () => {
 
             <div className="bg-gray-800 rounded-lg">
                 <div className="border-b border-gray-700">
-                    <nav className="-mb-px flex space-x-6 p-4" aria-label="Tabs">
+                    <nav className="-mb-px flex flex-wrap space-x-2 sm:space-x-6 p-4" aria-label="Tabs">
                         {tabs.map(tab => (
                             <button
                                 key={tab.id}
@@ -51,7 +52,7 @@ const AcademicDashboard: React.FC = () => {
                         ))}
                     </nav>
                 </div>
-                <div className="p-6">
+                <div className="p-2 sm:p-6">
                     {renderContent()}
                 </div>
             </div>

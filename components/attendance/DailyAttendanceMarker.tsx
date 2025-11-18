@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect, useCallback } from 'react';
 import * as attendanceService from '../../services/attendanceService';
 import * as academicService from '../../services/academicService';
@@ -67,7 +68,6 @@ const DailyAttendanceMarker: React.FC = () => {
 
     const handleSave = async () => {
         setIsSaving(true);
-        // FIX: Explicitly type the `attendanceData` variable to ensure it matches the expected `AttendanceRecord[]` type.
         const attendanceData: AttendanceRecord[] = Object.values(attendance);
         await attendanceService.markAttendance(selectedSection, date, attendanceData);
         setIsSaving(false);
@@ -77,8 +77,8 @@ const DailyAttendanceMarker: React.FC = () => {
         <div className="space-y-4">
             <h2 className="text-xl font-semibold">Mark Daily Attendance</h2>
             {/* Filters */}
-            <div className="bg-gray-700/50 p-4 rounded-lg flex items-end space-x-4">
-                <div>
+            <div className="bg-gray-700/50 p-4 rounded-lg flex flex-col md:flex-row md:items-end gap-4">
+                <div className="flex-1">
                     <label className="block text-sm font-medium text-gray-300 mb-1">Class</label>
                     <select value={selectedSection} onChange={e => setSelectedSection(e.target.value)} className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md">
                          {classes.map(c => (
@@ -88,11 +88,11 @@ const DailyAttendanceMarker: React.FC = () => {
                         ))}
                     </select>
                 </div>
-                <div>
+                <div className="flex-1">
                     <label className="block text-sm font-medium text-gray-300 mb-1">Date</label>
                     <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md"/>
                 </div>
-                <Button onClick={handleMarkAllPresent} variant="secondary">Mark All Present</Button>
+                <Button onClick={handleMarkAllPresent} variant="secondary" className="w-full md:w-auto">Mark All Present</Button>
             </div>
             {/* Student List */}
             <div className="bg-gray-800 rounded-lg overflow-hidden">
@@ -120,7 +120,7 @@ const DailyAttendanceMarker: React.FC = () => {
                                     </div>
                                 </td>
                                 <td className="p-4">
-                                    <div className="flex justify-center space-x-1">
+                                    <div className="flex justify-center space-x-2">
                                         {Object.values(AttendanceStatus).map(status => {
                                             if (status === AttendanceStatus.ON_LEAVE) return null;
                                             const config = statusConfig[status];
@@ -130,7 +130,7 @@ const DailyAttendanceMarker: React.FC = () => {
                                                 <button 
                                                     key={status}
                                                     onClick={() => handleStatusChange(student.studentId, status)}
-                                                    className={`w-8 h-8 rounded-full text-white font-bold text-xs transition-all ${isSelected ? config.selectedColor : config.color}`}
+                                                    className={`w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-bold text-xs md:text-sm transition-all ${isSelected ? config.selectedColor : config.color}`}
                                                 >
                                                     {config.text}
                                                 </button>
@@ -144,7 +144,7 @@ const DailyAttendanceMarker: React.FC = () => {
                 </table>
             </div>
             <div className="flex justify-end">
-                <Button onClick={handleSave} isLoading={isSaving}>Save Attendance</Button>
+                <Button onClick={handleSave} isLoading={isSaving} className="w-full md:w-auto">Save Attendance</Button>
             </div>
         </div>
     );

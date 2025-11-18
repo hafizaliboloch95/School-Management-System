@@ -1,4 +1,3 @@
-
 export enum UserRole {
   SUPER_ADMIN = 'Super Admin',
   SCHOOL_ADMIN = 'School Admin',
@@ -21,6 +20,7 @@ export interface UserProfile {
   phone: string;
   address: string;
   dateOfBirth: string;
+  children?: { id: string, name: string, class: string }[];
 }
 
 export interface User {
@@ -33,6 +33,7 @@ export interface User {
   failedLoginAttempts: number;
   lockoutUntil: string | null;
   profile: UserProfile;
+  isMfaEnabled?: boolean;
 }
 
 export interface SessionInfo {
@@ -555,8 +556,8 @@ export interface KpiData {
     value: string;
     change?: string;
     trend?: 'up' | 'down' | 'neutral';
-    icon: 'users' | 'dollar-sign' | 'check-circle' | 'briefcase';
-    color: 'blue' | 'green' | 'red' | 'purple';
+    icon: 'users' | 'dollar-sign' | 'check-circle' | 'briefcase' | 'trending-up' | 'alert-triangle';
+    color: 'blue' | 'green' | 'red' | 'purple' | 'yellow';
 }
 
 export interface ChartData {
@@ -616,4 +617,300 @@ export interface Notice {
     postedBy: string;
     postedAt: string;
     attachments: { name: string, url: string }[];
+    poll?: {
+        question: string;
+        options: { id: string, text: string, votes: number }[];
+        totalVotes: number;
+    };
+}
+
+export enum MessageType {
+    TEXT = 'text',
+    IMAGE = 'image',
+    FILE = 'file',
+    VOICE = 'voice',
+}
+
+export interface Message {
+    id: string;
+    senderId: string;
+    senderName: string;
+    senderPhoto: string;
+    timestamp: string;
+    type: MessageType;
+    content: string; // For text, or URL for other types
+    fileName?: string;
+    fileSize?: string;
+    isRead: boolean;
+}
+
+export interface Conversation {
+    id: string;
+    type: 'one-on-one' | 'group';
+    name: string;
+    avatarUrl: string;
+    participants: { id: string, name: string }[];
+    lastMessage: {
+        text: string;
+        timestamp: string;
+    };
+    unreadCount: number;
+    isTyping?: boolean;
+}
+
+export enum EventType {
+    HOLIDAY = 'holiday',
+    EXAM = 'exam',
+    EVENT = 'event',
+    VIRTUAL_CLASS = 'virtual_class',
+}
+
+export interface CalendarEvent {
+    id: string;
+    title: string;
+    date: string; // YYYY-MM-DD
+    type: EventType;
+    description?: string;
+    startTime?: string;
+    endTime?: string;
+    location?: string;
+    link?: string;
+}
+
+
+// --- Examination System Types ---
+
+export enum ExamStatus {
+    UPCOMING = 'upcoming',
+    LIVE = 'live',
+    COMPLETED = 'completed',
+    PUBLISHED = 'published',
+    CANCELLED = 'cancelled',
+}
+
+export enum QuestionType {
+    MCQ = 'multiple_choice',
+    SUBJECTIVE = 'subjective',
+    TRUE_FALSE = 'true_false',
+}
+
+export interface Exam {
+    id: string;
+    name: string;
+    classId: string;
+    className: string; // denormalized
+    subjectId: string;
+    subjectName: string; // denormalized
+    date: string;
+    startTime: string;
+    durationMinutes: number;
+    totalMarks: number;
+    status: ExamStatus;
+}
+
+export interface Question {
+    id: string;
+    examId: string;
+    type: QuestionType;
+    text: string;
+    options?: { id: string; text: string }[];
+    correctAnswer?: string | string[]; // Can be one ID for MCQ, or multiple for multi-select
+    marks: number;
+}
+
+export enum QuestionState {
+    NOT_ANSWERED = 'not_answered',
+    ANSWERED = 'answered',
+    MARKED_FOR_REVIEW = 'marked_for_review',
+}
+
+export interface ExamSession {
+    studentId: string;
+    examId: string;
+    startTime: number; // timestamp
+    endTime: number; // timestamp
+    answers: Record<string, { answer: any; status: QuestionState }>; // Key: questionId
+}
+
+export interface SubjectPerformance {
+    subjectName: string;
+    marksObtained: number;
+    totalMarks: number;
+    grade: string;
+    remarks: string;
+}
+
+export interface ReportCardData {
+    student: Student;
+    exam: Exam;
+    performance: SubjectPerformance[];
+    totalMarksObtained: number;
+    percentage: number;
+    classRank: number;
+    overallGrade: string;
+    attendance: {
+        totalDays: number;
+        presentDays: number;
+    };
+    teacherRemarks: string;
+    principalSignatureUrl?: string;
+}
+
+// --- Analytics Engine Types ---
+
+export interface PerformanceHistory {
+    label: string; // e.g., "Term 1", "Mid-Term"
+    score: number;
+}
+
+export interface StudentPerformancePrediction {
+    student: Student;
+    currentAverage: number;
+    predictedScore: number;
+    riskLevel: 'low' | 'medium' | 'high';
+    predictionFactors: string[];
+    recommendations: string[];
+    history: PerformanceHistory[];
+}
+
+// --- AI & Virtual Assistant Types ---
+
+export interface ChatMessage {
+    id: string;
+    text: string;
+    sender: 'user' | 'bot';
+}
+
+// --- Security & Compliance Types ---
+
+export interface ActiveSession {
+  id: string;
+  user: {
+    name: string;
+    role: UserRole;
+  };
+  ipAddress: string;
+  device: string;
+  location: string;
+  loginTime: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  user: {
+    name: string;
+    role: UserRole;
+  };
+  action: string;
+  details: string;
+}
+
+// --- Integrations Types ---
+
+export enum IntegrationCategory {
+    PAYMENT = 'Payment Gateways',
+    COMMUNICATION = 'Communication',
+    CLOUD_STORAGE = 'Cloud Storage',
+    LMS = 'LMS',
+}
+
+export enum IntegrationStatus {
+    CONNECTED = 'connected',
+    NOT_CONFIGURED = 'not_configured',
+    ERROR = 'error',
+}
+
+export interface IntegrationSetting {
+    key: string;
+    label: string;
+    type: 'text' | 'password' | 'boolean';
+    value: string | boolean;
+    required: boolean;
+}
+
+export interface Integration {
+    id: string;
+    name: string;
+    description: string;
+    logo: 'stripe' | 'twilio' | 'aws' | 'google-classroom';
+    category: IntegrationCategory;
+    status: IntegrationStatus;
+    settings: IntegrationSetting[];
+    isEnabled: boolean;
+}
+
+// --- Gamification Types ---
+
+export interface GamificationProfile {
+    userId: string;
+    level: number;
+    xp: number;
+    xpForNextLevel: number;
+    points: number;
+}
+
+export interface Badge {
+    id: string;
+    name: string;
+    description: string;
+    icon: 'shield-check' | 'award' | 'star' | 'trophy';
+    isEarned: boolean;
+}
+
+export interface LeaderboardEntry {
+    rank: number;
+    studentId: string;
+    studentName: string;
+    studentPhoto: string;
+    points: number;
+    isCurrentUser: boolean;
+}
+
+export interface Challenge {
+    id: string;
+    title: string;
+    description: string;
+    points: number;
+    isCompleted: boolean;
+}
+
+export interface GamificationData {
+    profile: GamificationProfile;
+    badges: Badge[];
+    leaderboard: LeaderboardEntry[];
+    challenges: Challenge[];
+}
+
+// --- Testing & QA Types ---
+
+export interface TestCase {
+    description: string;
+    status: 'passed' | 'failed' | 'skipped';
+    duration: number; // in ms
+    error?: string;
+}
+
+export interface TestSuite {
+    fileName: string;
+    status: 'passed' | 'failed';
+    duration: number;
+    tests: TestCase[];
+}
+
+export interface TestRunReport {
+    suites: TestSuite[];
+    summary: {
+        totalSuites: number;
+        passedSuites: number;
+        totalTests: number;
+        passedTests: number;
+        duration: number;
+    };
+    coverage: {
+        statements: number;
+        branches: number;
+        functions: number;
+        lines: number;
+    };
 }

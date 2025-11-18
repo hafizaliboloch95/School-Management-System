@@ -10,9 +10,11 @@ import Modal from '../common/Modal';
 interface StudentProfileProps {
   studentId: string;
   onBack: () => void;
+  // FIX: Added isParentView to allow for different rendering logic, e.g., for parents.
+  isParentView?: boolean;
 }
 
-const StudentProfile: React.FC<StudentProfileProps> = ({ studentId, onBack }) => {
+const StudentProfile: React.FC<StudentProfileProps> = ({ studentId, onBack, isParentView = false }) => {
     const [student, setStudent] = useState<Student | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('overview');
@@ -74,10 +76,12 @@ const StudentProfile: React.FC<StudentProfileProps> = ({ studentId, onBack }) =>
 
     return (
         <div className="space-y-6">
-            <button onClick={onBack} className="flex items-center space-x-2 text-purple-400 hover:text-purple-300">
-                <Icon name="arrow-right" className="w-5 h-5 transform rotate-180" />
-                <span>Back to Directory</span>
-            </button>
+            {!isParentView && (
+                <button onClick={onBack} className="flex items-center space-x-2 text-purple-400 hover:text-purple-300">
+                    <Icon name="arrow-right" className="w-5 h-5 transform rotate-180" />
+                    <span>Back to Directory</span>
+                </button>
+            )}
 
             <div className="bg-gray-800 p-6 rounded-lg">
                 <div className="flex flex-col md:flex-row md:items-center md:space-x-6">

@@ -43,7 +43,7 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         setPage(1);
-        fetchData();
+        // fetchData(); // This is redundant as the useEffect for filters/page will trigger it
     };
 
     const openQuickView = (student: Student) => {
@@ -56,11 +56,17 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
         setSelectedStudent(null);
     };
 
+    const StatusChip: React.FC<{ status: string }> = ({ status }) => (
+        <span className={`px-2 py-1 text-xs font-medium rounded-full ${status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
+            {status}
+        </span>
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
                 <h1 className="text-3xl font-bold">Student Directory</h1>
-                <Button onClick={onAddStudent}>Add New Student</Button>
+                <Button onClick={onAddStudent} className="w-full md:w-auto">Add New Student</Button>
             </div>
 
             {/* Filters */}
@@ -80,13 +86,13 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
                         </select>
                     </div>
                     <div>
-                         <Button type="submit">Search</Button>
+                         <Button type="submit" className="w-full">Search</Button>
                     </div>
                 </form>
             </div>
             
-            {/* Table */}
-            <div className="bg-gray-800 rounded-lg overflow-hidden">
+            {/* Table for larger screens */}
+            <div className="bg-gray-800 rounded-lg overflow-hidden hidden md:block">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left text-gray-300">
                         <thead className="text-xs text-gray-400 uppercase bg-gray-700">
@@ -122,11 +128,7 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
                                     <td className="p-4">{student.className}-{student.sectionName}</td>
                                     <td className="p-4">{student.rollNumber}</td>
                                     <td className="p-4">{student.parents.find(p=>p.isPrimaryContact)?.user.profile.fullName}</td>
-                                    <td className="p-4">
-                                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${student.status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
-                                            {student.status}
-                                        </span>
-                                    </td>
+                                    <td className="p-4"><StatusChip status={student.status} /></td>
                                     <td className="p-4 flex items-center space-x-2">
                                         <button onClick={() => openQuickView(student)} className="text-gray-400 hover:text-white"><Icon name="eye" className="w-5 h-5"/></button>
                                         <button onClick={() => onViewStudent(student.studentId)} className="text-purple-400 hover:text-purple-300"><Icon name="arrow-right" className="w-5 h-5"/></button>
@@ -138,15 +140,40 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
                 </div>
             </div>
 
+            {/* Card list for mobile screens */}
+            <div className="md:hidden space-y-3">
+                 {isLoading && Array.from({length: 5}).map((_, i) => (
+                    <div key={i} className="bg-gray-800 p-4 rounded-lg animate-pulse"><div className="h-24 bg-gray-700 rounded"></div></div>
+                 ))}
+                 {!isLoading && data?.students.map(student => (
+                    <div key={student.studentId} className="bg-gray-800 p-4 rounded-lg">
+                        <div className="flex items-center space-x-4">
+                            <img src={student.user.profile.photoUrl} alt={student.user.profile.fullName} className="w-12 h-12 rounded-full"/>
+                            <div className="flex-1">
+                                <h3 className="font-bold text-white">{student.user.profile.fullName}</h3>
+                                <p className="text-sm text-gray-400">{student.admissionNumber}</p>
+                            </div>
+                            <div className="flex space-x-2">
+                                <button onClick={() => openQuickView(student)} className="text-gray-400 hover:text-white p-2 rounded-full bg-gray-700"><Icon name="eye" className="w-5 h-5"/></button>
+                                <button onClick={() => onViewStudent(student.studentId)} className="text-purple-400 hover:text-purple-300 p-2 rounded-full bg-gray-700"><Icon name="arrow-right" className="w-5 h-5"/></button>
+                            </div>
+                        </div>
+                         <div className="mt-3 text-sm flex justify-between items-center">
+                             <p><span className="text-gray-400">Class:</span> {student.className}-{student.sectionName}</p>
+                             <StatusChip status={student.status} />
+                         </div>
+                    </div>
+                 ))}
+            </div>
+
+
             {/* Pagination */}
-            <div className="flex justify-between items-center text-sm text-gray-400">
-                <span>Showing {((page-1)*10)+1}-{Math.min(page*10, data?.total || 0)} of {data?.total}</span>
+            <div className="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 gap-4">
+                <span>Showing {data ? ((page-1)*10)+1 : 0}-{Math.min(page*10, data?.total || 0)} of {data?.total}</span>
                 <div className="flex items-center space-x-2">
-                    {/* FIX: Add className to prevent full-width pagination buttons */}
                     <Button size="sm" variant="secondary" onClick={() => setPage(p => p-1)} disabled={page === 1} className="w-auto">Previous</Button>
                     <span>Page {page} of {data?.totalPages}</span>
-                    {/* FIX: Add className to prevent full-width pagination buttons */}
-                    <Button size="sm" variant="secondary" onClick={() => setPage(p => p+1)} disabled={page === data?.totalPages} className="w-auto">Next</Button>
+                    <Button size="sm" variant="secondary" onClick={() => setPage(p => p+1)} disabled={page === (data?.totalPages || 1)} className="w-auto">Next</Button>
                 </div>
             </div>
 
@@ -160,12 +187,12 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
                                 <p className="text-purple-400">{selectedStudent.admissionNumber}</p>
                             </div>
                         </div>
-                        <div className="mt-4 grid grid-cols-2 gap-4">
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                              <div><span className="font-semibold text-gray-400">Class:</span> {selectedStudent.className}-{selectedStudent.sectionName}</div>
                              <div><span className="font-semibold text-gray-400">Roll No:</span> {selectedStudent.rollNumber}</div>
                              <div><span className="font-semibold text-gray-400">DOB:</span> {selectedStudent.dateOfBirth}</div>
                              <div><span className="font-semibold text-gray-400">Blood Group:</span> {selectedStudent.bloodGroup}</div>
-                             <div className="col-span-2"><span className="font-semibold text-gray-400">Primary Contact:</span> {selectedStudent.parents.find(p=>p.isPrimaryContact)?.user.profile.fullName} ({selectedStudent.parents.find(p=>p.isPrimaryContact)?.user.profile.phone})</div>
+                             <div className="sm:col-span-2"><span className="font-semibold text-gray-400">Primary Contact:</span> {selectedStudent.parents.find(p=>p.isPrimaryContact)?.user.profile.fullName} ({selectedStudent.parents.find(p=>p.isPrimaryContact)?.user.profile.phone})</div>
                         </div>
                      </div>
                 )}

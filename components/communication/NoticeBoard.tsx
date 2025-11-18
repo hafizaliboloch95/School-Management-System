@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Notice } from '../../types';
 import * as communicationService from '../../services/communicationService';
 import Icon from '../common/Icon';
+import PollNoticeCard from './PollNoticeCard';
 
 const NoticeBoard: React.FC = () => {
     const [notices, setNotices] = useState<Notice[]>([]);
@@ -51,55 +51,64 @@ const NoticeBoard: React.FC = () => {
             label: 'Normal'
         },
     };
+    
+    const StandardNoticeCard: React.FC<{notice: Notice}> = ({ notice }) => {
+        const styles = priorityStyles[notice.priority];
+        return (
+            <div className={`p-4 rounded-lg border-l-4 ${styles.border} ${styles.bg}`}>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <span className={`text-xs font-bold uppercase ${styles.text}`}>
+                            {styles.label}
+                        </span>
+                        <h4 className="font-bold text-lg text-white mt-1">{notice.title}</h4>
+                    </div>
+                    <span className="text-xs text-gray-400 capitalize bg-gray-700 px-2 py-1 rounded-full">{notice.category}</span>
+                </div>
+                <p className="text-sm text-gray-300 mt-2">
+                    {notice.content.substring(0, 150)}...
+                </p>
+                <div className="flex justify-between items-center mt-3 text-xs text-gray-500">
+                    <span>Posted by {notice.postedBy} on {new Date(notice.postedAt).toLocaleDateString()}</span>
+                    {notice.attachments.length > 0 && (
+                        <a href="#" className="flex items-center space-x-1 text-purple-400 hover:underline">
+                            <Icon name="file-text" className="w-4 h-4" />
+                            <span>{notice.attachments.length} Attachment(s)</span>
+                        </a>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
 
     return (
-        <div className="flex gap-6">
-            <aside className="w-1/4">
+        <div className="flex flex-col md:flex-row gap-6">
+            <aside className="md:w-1/4">
                 <h3 className="font-semibold text-white mb-4">Categories</h3>
-                <ul className="space-y-2">
+                <div className="flex md:flex-col space-x-2 md:space-x-0 md:space-y-2 overflow-x-auto pb-2">
                     {categories.map(cat => (
-                        <li key={cat}>
-                            <button
-                                onClick={() => setActiveFilter(cat)}
-                                className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
-                                    activeFilter === cat ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-700'
-                                }`}
-                            >
-                                <span className="capitalize">{cat}</span>
-                            </button>
-                        </li>
+                        <button
+                            key={cat}
+                            onClick={() => setActiveFilter(cat)}
+                            className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
+                                activeFilter === cat ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-700'
+                            }`}
+                        >
+                            <span className="capitalize">{cat}</span>
+                        </button>
                     ))}
-                </ul>
+                </div>
             </aside>
-            <main className="w-3/4">
+            <main className="md:w-3/4">
                 {isLoading && <p>Loading notices...</p>}
                 {!isLoading && (
                     <div className="space-y-4">
-                        {filteredNotices.map(notice => (
-                            <div key={notice.id} className={`p-4 rounded-lg border-l-4 ${priorityStyles[notice.priority].border} ${priorityStyles[notice.priority].bg}`}>
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <span className={`text-xs font-bold uppercase ${priorityStyles[notice.priority].text}`}>
-                                            {priorityStyles[notice.priority].label}
-                                        </span>
-                                        <h4 className="font-bold text-lg text-white mt-1">{notice.title}</h4>
-                                    </div>
-                                    <span className="text-xs text-gray-400 capitalize bg-gray-700 px-2 py-1 rounded-full">{notice.category}</span>
-                                </div>
-                                <p className="text-sm text-gray-300 mt-2">
-                                    {notice.content.substring(0, 150)}...
-                                </p>
-                                <div className="flex justify-between items-center mt-3 text-xs text-gray-500">
-                                    <span>Posted by {notice.postedBy} on {new Date(notice.postedAt).toLocaleDateString()}</span>
-                                    {notice.attachments.length > 0 && (
-                                        <a href="#" className="flex items-center space-x-1 text-purple-400 hover:underline">
-                                            <Icon name="file-text" className="w-4 h-4" />
-                                            <span>{notice.attachments.length} Attachment(s)</span>
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+                        {filteredNotices.map(notice => 
+                            notice.poll 
+                            ? <PollNoticeCard key={notice.id} notice={notice} priorityStyles={priorityStyles} /> 
+                            : <StandardNoticeCard key={notice.id} notice={notice} />
+                        )}
                     </div>
                 )}
             </main>

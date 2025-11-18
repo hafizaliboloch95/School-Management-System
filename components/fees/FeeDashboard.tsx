@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import FeeCollection from './FeeCollection';
 import FeeReports from './FeeReports';
@@ -55,7 +56,7 @@ const FeeDashboard: React.FC = () => {
                         ))}
                     </nav>
                 </div>
-                <div className="p-6">
+                <div className="p-2 sm:p-6">
                     {renderContent()}
                 </div>
             </div>

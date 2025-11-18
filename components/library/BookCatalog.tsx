@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect, useCallback } from 'react';
 import * as libraryService from '../../services/libraryService';
 import { Book, BookCategory, BookListResponse } from '../../types';
@@ -12,7 +13,6 @@ const BookCatalog: React.FC = () => {
     const [categories, setCategories] = useState<BookCategory[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [page, setPage] = useState(1);
-    // FIX: Explicitly type the filters state to ensure `availability` has the correct union type.
     const [filters, setFilters] = useState<{
         categoryId: string;
         search: string;
@@ -44,7 +44,6 @@ const BookCatalog: React.FC = () => {
         fetchData();
     }, [fetchData]);
     
-    // FIX: Update the filter change handler to be type-safe.
     const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         if (name === 'availability') {
@@ -57,7 +56,6 @@ const BookCatalog: React.FC = () => {
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         setPage(1);
-        fetchData();
     };
 
     return (
@@ -105,12 +103,12 @@ const BookCatalog: React.FC = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex justify-between items-center text-sm text-gray-400">
+            <div className="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 gap-4">
                 <span>Showing {data ? ((page-1)*12)+1 : 0}-{Math.min(page*12, data?.total || 0)} of {data?.total}</span>
                 <div className="flex items-center space-x-2">
                     <Button size="sm" variant="secondary" onClick={() => setPage(p => p-1)} disabled={page === 1} className="w-auto">Previous</Button>
                     <span>Page {page} of {data?.totalPages}</span>
-                    <Button size="sm" variant="secondary" onClick={() => setPage(p => p+1)} disabled={page === data?.totalPages} className="w-auto">Next</Button>
+                    <Button size="sm" variant="secondary" onClick={() => setPage(p => p+1)} disabled={page === (data?.totalPages || 1)} className="w-auto">Next</Button>
                 </div>
             </div>
 

@@ -1,8 +1,7 @@
-
 import React from 'react';
 
 interface IconProps {
-  name: 'user' | 'lock' | 'eye' | 'eye-off' | 'mail' | 'arrow-right' | 'alert-triangle' | 'check-circle' | 'calendar' | 'book-open' | 'clipboard-list' | 'check' | 'x' | 'clock' | 'pie-chart' | 'file-text' | 'dollar-sign' | 'receipt' | 'trending-up' | 'tag' | 'users' | 'briefcase' | 'file-plus' | 'search' | 'barcode' | 'arrow-up-right' | 'arrow-down-left' | 'home' | 'megaphone' | 'message-square' | 'bell';
+  name: 'user' | 'lock' | 'eye' | 'eye-off' | 'mail' | 'arrow-right' | 'alert-triangle' | 'check-circle' | 'calendar' | 'book-open' | 'clipboard-list' | 'check' | 'x' | 'clock' | 'pie-chart' | 'file-text' | 'dollar-sign' | 'receipt' | 'trending-up' | 'tag' | 'users' | 'briefcase' | 'file-plus' | 'search' | 'barcode' | 'arrow-up-right' | 'arrow-down-left' | 'home' | 'megaphone' | 'message-square' | 'bell' | 'award' | 'send' | 'paperclip' | 'mic' | 'video' | 'menu' | 'cpu' | 'shield' | 'google' | 'microsoft' | 'zap' | 'stripe' | 'twilio' | 'aws' | 'google-classroom' | 'star' | 'shield-check' | 'trophy' | 'vial';
   className?: string;
 }
 
@@ -113,7 +112,7 @@ const icons: Record<IconProps['name'], React.ReactNode> = {
   ),
   users: (
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm6-11h-1M21 12a9 9 0 00-9-9 .5.5 0 00-1 0A9 9 0 003 12a9 9 0 009 9 .5.5 0 001 0A9 9 0 0021 12z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.124-1.282-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.124-1.282.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a4 4 0 11-8 0 4 4 0 018 0z" />
       </svg>
   ),
   briefcase: (
@@ -169,6 +168,122 @@ const icons: Record<IconProps['name'], React.ReactNode> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.73 21a2 2 0 01-3.46 0" />
       </svg>
+  ),
+  award: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+    </svg>
+  ),
+  send: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+    </svg>
+  ),
+  paperclip: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+    </svg>
+  ),
+  mic: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+    </svg>
+  ),
+  video: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+    </svg>
+  ),
+  menu: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  ),
+  cpu: (
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+          <rect x="9" y="9" width="6" height="6"></rect>
+          <line x1="9" y1="1" x2="9" y2="4"></line>
+          <line x1="15" y1="1" x2="15" y2="4"></line>
+          <line x1="9" y1="20" x2="9" y2="23"></line>
+          <line x1="15" y1="20" x2="15" y2="23"></line>
+          <line x1="20" y1="9" x2="23" y2="9"></line>
+          <line x1="20" y1="14" x2="23" y2="14"></line>
+          <line x1="1" y1="9" x2="4" y2="9"></line>
+          <line x1="1" y1="14" x2="4" y2="14"></line>
+      </svg>
+  ),
+  shield: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+    </svg>
+  ),
+  google: (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px">
+      <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+      <path fill="#FF3D00" d="M6.306,14.691l6.06,4.733C14.64,15.109,18.962,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+      <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.619-3.317-11.283-7.946l-6.06,4.733C9.656,39.663,16.318,44,24,44z"/>
+      <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C41.38,36.218,44,30.668,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+    </svg>
+  ),
+  microsoft: (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" width="21px" height="21px">
+      <path fill="#f25022" d="M1 1h9v9H1z"/>
+      <path fill="#00a4ef" d="M1 11h9v9H1z"/>
+      <path fill="#7fba00" d="M11 1h9v9h-9z"/>
+      <path fill="#ffb900" d="M11 11h9v9h-9z"/>
+    </svg>
+  ),
+  zap: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+    </svg>
+  ),
+  stripe: (
+    <svg viewBox="0 0 81 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M66.49 35.5H75.54L65.82 23.11C69.93 22.46 72.5 19.45 72.5 15.34C72.5 9.94 68.39 6.84 62.13 6.84H49V35.5H57.65V20.25H61.64L66.49 35.5ZM57.65 14.39V12.98H61.9C64.3 12.98 65.5 13.9 65.5 15.65C65.5 17.58 64.13 18.23 62.02 18.23H57.65V14.39Z" fill="#635BFF"></path>
+      <path d="M80.09 26.6C80.09 31.9 75.81 35.5 70.06 35.5C64.13 35.5 60 31.72 60 26.15C60 20.58 64.3 16.98 70.06 16.98C72.88 16.98 75.38 18.06 76.99 19.98L72.41 23.33C71.6 22.42 70.67 22.06 69.57 22.06C67.36 22.06 66.32 23.42 66.32 25.83V26.15C66.32 28.73 67.53 30.1 69.74 30.1C70.84 30.1 71.95 29.56 72.73 28.35L77.3 31.45C75.55 34 72.88 35.5 70.06 35.5C64.13 35.5 60 31.72 60 26.15C60 20.58 64.3 16.98 70.06 16.98C75.81 16.98 80.09 20.41 80.09 26.6Z" transform="translate(-29.35)" fill="#635BFF"></path>
+      <path d="M46.6 35.5H55.48V0.5H46.6V35.5Z" transform="translate(-23.4)" fill="#635BFF"></path>
+      <path d="M29.25 35.5H38.13V0.5H29.25V35.5Z" transform="translate(-18.5)" fill="#635BFF"></path>
+      <path d="M12.28 27.94C12.28 32.22 15.63 35.5 20.58 35.5C26.15 35.5 30.26 32.05 30.26 27.61C30.26 22.21 25.16 19.39 19.59 18.29L16.49 17.64C15.46 17.47 15.13 16.98 15.13 16.2C15.13 15.28 15.95 14.63 17.32 14.63C18.52 14.63 20.07 15.12 21.37 16.2L24.3 12.3C22.29 10.62 19.9 9.84 17.49 9.84C12.93 9.84 9.49 12.47 9.49 16.2C9.49 20.48 13.43 22.87 18.09 23.78L21.2 24.43C22.58 24.69 22.92 25.34 22.92 26.15C22.92 27.25 21.82 28.03 20.24 28.03C18.52 28.03 16.65 27.16 15.13 25.84L12.28 27.94Z" transform="translate(-5.5)" fill="#635BFF"></path>
+      <path d="M0.5 35.5H8.6V20.41L13.8 0.5H5.86L2.31 15.93H1.98L5.53 0.5H-2.61L-7.81 20.41V35.5H0.5Z" transform="translate(7.81)" fill="#635BFF"></path>
+    </svg>
+  ),
+  twilio: (
+     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm.01 1.772c5.658 0 10.242 4.584 10.242 10.238s-4.584 10.238-10.242 10.238S1.778 17.668 1.778 12 6.362 1.772 12.01 1.772zm-3.95 4.352c-1.39 0-2.518 1.127-2.518 2.518s1.127 2.518 2.518 2.518 2.518-1.127 2.518-2.518-1.128-2.518-2.518-2.518zm0 1.294c.677 0 1.224.547 1.224 1.224s-.547 1.224-1.224 1.224-1.224-.547-1.224-1.224.547-1.224 1.224-1.224zm7.9 0c-1.39 0-2.518 1.127-2.518 2.518s1.127 2.518 2.518 2.518 2.518-1.127 2.518-2.518-1.128-2.518-2.518-2.518zm0 1.294c.677 0 1.224.547 1.224 1.224s-.547 1.224-1.224 1.224-1.224-.547-1.224-1.224.547-1.224 1.224-1.224zm-3.95 3.52c-2.43 0-4.398 1.968-4.398 4.398s1.968 4.398 4.398 4.398 4.398-1.968 4.398-4.398-1.968-4.398-4.398-4.398zm0 1.293c1.716 0 3.105 1.389 3.105 3.105s-1.389 3.105-3.105 3.105-3.105-1.389-3.105-3.105 1.389-3.105 3.105-3.105z" fill="#F22F46"/>
+    </svg>
+  ),
+  aws: (
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13.431 2.373L12 1.5l-1.432.873L4.12 6.064l.325 3.465 1.432-.872-.216-2.31 6.339-3.873 6.338 3.873-.215 2.31 1.432.872.325-3.465-6.447-3.691zM4.12 17.936l6.447 3.691L12 22.5l1.432-.873 6.448-3.691-.326-3.465-1.432.873.216 2.31-6.338 3.873-6.339-3.873.216-2.31-1.432-.873-.325 3.465zM22.091 9.529l-1.432 1.487c-.07.073-.153.133-.248.181v1.606c.095.048.178.108.248.181l1.432 1.487c.224.233.348.541.348.861v1.077c0 .32-.124.628-.348.861l-1.432 1.487c-.07.073-.153.133-.248.181v1.604c.095.05.178.11.248.183l1.432 1.487c.224.233.348.541.348.861v.318h-1.637a.35.35 0 01-.248-.102l-1.431-1.487a.363.363 0 01-.1-.249v-1.606a.344.344 0 01-.248-.306.344.344 0 01.248-.306v-1.077a.344.344 0 01-.248-.306c.148-.22.148-.518 0-.734v-1.075c0-.124.05-.237.127-.317a.342.342 0 01.121-.09v-1.606a.363.363 0 01.1-.249l1.431-1.487a.35.35 0 01.248-.102h1.637v.318c0 .32-.124.628-.348.861zM1.909 9.529l1.432 1.487c.07.073.153.133.248.181v1.606c-.095.048-.178.108-.248.181L1.909 14.47c-.224.233-.348.541-.348.861v1.077c0 .32.124.628.348.861l1.432 1.487c.07.073.153.133.248.181v1.604c-.095.05-.178.11-.248.183L1.909 22.01c-.224.233-.348.541-.348.861v.318h1.637c.096 0 .18-.04.248-.102l1.431-1.487a.363.363 0 01.1-.249v-1.606c.098-.05.18-.11.248-.181.07-.074.1-.17.1-.277v-1.077c0-.106-.03-.203-.1-.277a.344.344 0 01-.248-.306V12.7c0-.124.05-.237.127-.317a.342.342 0 01.121-.09V10.77a.363.363 0 01.1-.249l1.431-1.487a.35.35 0 01.248-.102H1.561v.318c0 .32.124.628.348.861z" fill="#FF9900"/>
+    </svg>
+  ),
+  'google-classroom': (
+     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16.012 16.208c0 .889-.721 1.609-1.61 1.609-.888 0-1.608-.72-1.608-1.609s.72-1.609 1.608-1.609c.889 0 1.61.72 1.61 1.609zm-8.024 0c0 .889-.721 1.609-1.609 1.609-.888 0-1.609-.72-1.609-1.609s.721-1.609 1.609-1.609c.888 0 1.609.72 1.609 1.609zm4.012-3.218c0 .888-.72 1.608-1.609 1.608-.888 0-1.608-.72-1.608-1.608s.72-1.609 1.608-1.609c.889 0 1.609.72 1.609 1.609zM19.932 4H4.068C2.926 4 2 4.926 2 6.068v11.864C2 19.074 2.926 20 4.068 20h15.864C21.074 20 22 19.074 22 17.932V6.068C22 4.926 21.074 4 19.932 4z" fill="#2AA569"/>
+    </svg>
+  ),
+  star: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+    </svg>
+  ),
+  'shield-check': (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+    </svg>
+  ),
+  trophy: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 11l3-3m0 0l3 3m-3-3v8m0-13a9 9 0 110 18 9 9 0 010-18zm0 0V3" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 11c0 2.21-1.79 4-4 4s-4-1.79-4-4" />
+    </svg>
+  ),
+  vial: (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075-.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 005.25-5.25v-2.175a3.375 3.375 0 00-3.375-3.375H10.5" />
+    </svg>
   ),
 };
 

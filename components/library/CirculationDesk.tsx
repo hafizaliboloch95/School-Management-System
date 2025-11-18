@@ -1,8 +1,8 @@
 
+
 import React, { useState, useRef } from 'react';
 import * as libraryService from '../../services/libraryService';
-// FIX: Import BookCopyStatus enum to use for type safety.
-import { LibraryMember, Book, BookCopy, IssueStatus, BookIssue, BookCopyStatus } from '../../types';
+import { LibraryMember, Book, BookCopy, IssueStatus, BookIssue, BookCopyStatus, Student, User } from '../../types';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import { useToast } from '../common/Toast';
@@ -67,14 +67,14 @@ const CirculationDesk: React.FC = () => {
         e.preventDefault();
         setReturnIssue(null);
         const bookData = await libraryService.getBookByBarcode(returnBookBarcode);
-        if (!bookData || bookData.copy.status !== 'issued') {
+        if (!bookData || bookData.copy.status !== BookCopyStatus.ISSUED) {
             showToast("Book is not currently issued.", "error");
             return;
         }
         
         // This is a mock; in a real app, you'd query the issue record directly
-        const member = (await libraryService.getMemberByCardNumber('S0001'))!; // Dummy to get issues
-        const issue = member.currentIssues.find(i => i.bookCopyId === bookData.copy.id);
+        const issues = await libraryService.getMemberByCardNumber('S0001');
+        const issue = issues?.currentIssues.find(i => i.bookCopyId === bookData.copy.id);
         
         if (issue) {
             setReturnIssue({ ...issue, book: bookData.book });
@@ -114,7 +114,7 @@ const CirculationDesk: React.FC = () => {
                         <Button type="submit" className="w-auto">Find</Button>
                     </form>
                     {issueBook && <BookInfo book={issueBook.book} copy={issueBook.copy} />}
-                    <Button onClick={handleIssue} isLoading={isIssuing} disabled={!issueMember || !issueBook || issueBook.copy.status !== 'available'} className="w-full">
+                    <Button onClick={handleIssue} isLoading={isIssuing} disabled={!issueMember || !issueBook || issueBook.copy.status !== BookCopyStatus.AVAILABLE} className="w-full">
                         Confirm Issue
                     </Button>
                 </div>
@@ -137,8 +137,9 @@ const CirculationDesk: React.FC = () => {
 };
 
 const MemberInfo: React.FC<{ member: LibraryMember }> = ({ member }) => {
-    // FIX: Safely access profile information by checking if the member's user is a Student or a regular User.
-    const profile = 'studentId' in member.user ? member.user.user.profile : member.user.profile;
+    const isStudent = (user: User | Student): user is Student => 'studentId' in user;
+    const profile = isStudent(member.user) ? member.user.user.profile : member.user.profile;
+    
     return (
         <div className="bg-gray-800 p-3 rounded-md flex items-center space-x-3">
             <img src={profile.photoUrl} alt={profile.fullName} className="w-12 h-12 rounded-full" />
@@ -168,7 +169,6 @@ const ReturnInfo: React.FC<{ issue: BookIssue & { book: Book } }> = ({ issue }) 
     const isOverdue = new Date() > new Date(issue.dueDate);
     return (
         <div className="bg-gray-800 p-3 rounded-md">
-            {/* FIX: Use the BookCopyStatus enum for the status property to ensure type correctness. */}
             <BookInfo book={issue.book} copy={{id: '', bookId: '', barcode: '', status: BookCopyStatus.ISSUED, condition: 'good'}} />
             <div className="text-sm mt-2 space-y-1">
                 <p><span className="text-gray-400">Due Date:</span> {issue.dueDate}</p>

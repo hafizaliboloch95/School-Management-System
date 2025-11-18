@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import Icon from '../common/Icon';
 import LibrarianAnalytics from './LibrarianAnalytics';
@@ -51,7 +52,7 @@ const LibraryDashboard: React.FC = () => {
                         ))}
                     </nav>
                 </div>
-                <div className="p-6">
+                <div className="p-2 sm:p-6">
                     {renderContent()}
                 </div>
             </div>

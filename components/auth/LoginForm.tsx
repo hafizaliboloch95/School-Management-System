@@ -1,9 +1,9 @@
-
 import React, { useState, useEffect } from 'react';
 import Input from '../common/Input';
 import Button from '../common/Button';
 import Notification from '../common/Notification';
 import { AuthView } from '../../types';
+import Icon from '../common/Icon';
 
 interface LoginFormProps {
   onLogin: (email: string, pass: string, remember: boolean) => Promise<{ success: boolean; message: string; lockoutUntil?: number | null }>;
@@ -63,60 +63,83 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onViewChange }) => {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <Notification type="error" message={lockoutTime ? lockoutMessage : error} />
-      <Input
-        label="Email Address"
-        id="email"
-        type="email"
-        icon="mail"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-        disabled={isLoading || !!lockoutTime}
-        placeholder="e.g., admin@school.com"
-      />
-      <Input
-        label="Password"
-        id="password"
-        type="password"
-        icon="lock"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        disabled={isLoading || !!lockoutTime}
-        placeholder="••••••••"
-      />
-      <div className="flex items-center justify-between">
-        <div className="flex items-center">
-          <input
-            id="remember-me"
-            name="remember-me"
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-500 rounded bg-gray-700"
-            disabled={isLoading || !!lockoutTime}
-          />
-          <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">
-            Remember me
-          </label>
+    <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Notification type="error" message={lockoutTime ? lockoutMessage : error} />
+        <Input
+          label="Email Address"
+          id="email"
+          type="email"
+          icon="mail"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          disabled={isLoading || !!lockoutTime}
+          placeholder="e.g., admin@school.com"
+        />
+        <Input
+          label="Password"
+          id="password"
+          type="password"
+          icon="lock"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          disabled={isLoading || !!lockoutTime}
+          placeholder="••••••••"
+        />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <input
+              id="remember-me"
+              name="remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-500 rounded bg-gray-700"
+              disabled={isLoading || !!lockoutTime}
+            />
+            <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">
+              Remember me
+            </label>
+          </div>
+          <div className="text-sm">
+            <button
+              type="button"
+              onClick={() => onViewChange('forgot-password')}
+              className="font-medium text-purple-400 hover:text-purple-300"
+              disabled={isLoading || !!lockoutTime}
+            >
+              Forgot your password?
+            </button>
+          </div>
         </div>
-        <div className="text-sm">
-          <button
-            type="button"
-            onClick={() => onViewChange('forgot-password')}
-            className="font-medium text-purple-400 hover:text-purple-300"
-            disabled={isLoading || !!lockoutTime}
-          >
-            Forgot your password?
-          </button>
+        <Button type="submit" isLoading={isLoading} icon="arrow-right" disabled={isLoading || !!lockoutTime}>
+          Sign In
+        </Button>
+      </form>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-600" />
+        </div>
+        <div className="relative flex justify-center text-sm">
+            <span className="px-2 bg-gray-800 text-gray-400">Or continue with</span>
         </div>
       </div>
-      <Button type="submit" isLoading={isLoading} icon="arrow-right" disabled={isLoading || !!lockoutTime}>
-        Sign In
-      </Button>
-    </form>
+
+      <div className="grid grid-cols-2 gap-4">
+        <Button variant="secondary" size="md" className="flex items-center justify-center !w-full" disabled={isLoading || !!lockoutTime}>
+            <Icon name="google" className="w-5 h-5 mr-2" />
+            Google
+        </Button>
+        <Button variant="secondary" size="md" className="flex items-center justify-center !w-full" disabled={isLoading || !!lockoutTime}>
+            <Icon name="microsoft" className="w-5 h-5 mr-2" />
+            Microsoft
+        </Button>
+      </div>
+
+    </div>
   );
 };
 
