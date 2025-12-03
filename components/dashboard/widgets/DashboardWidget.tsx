@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { DashboardWidget as WidgetData, KpiData, ChartData, TableData, QuickActionData, AlertData } from '../../../types';
+import { DashboardWidget as WidgetData, KpiData, ChartData, TableData, QuickActionData, AlertData, MainView } from '../../../types';
 import KpiCardWidget from './KpiCardWidget';
 import ChartWidget from './ChartWidget';
 import TableWidget from './TableWidget';
@@ -9,9 +9,10 @@ import AlertsWidget from './AlertsWidget';
 
 interface DashboardWidgetProps {
   widget: WidgetData;
+  onNavigate?: (view: MainView) => void;
 }
 
-const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget }) => {
+const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, onNavigate }) => {
     const renderWidget = () => {
         switch (widget.type) {
             case 'kpi_card':
@@ -21,7 +22,7 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget }) => {
             case 'table':
                 return <TableWidget title={widget.name} data={widget.data as TableData} />;
             case 'quick_action':
-                return <QuickActionsWidget title={widget.name} actions={widget.data as QuickActionData[]} />;
+                return <QuickActionsWidget title={widget.name} actions={widget.data as QuickActionData[]} onNavigate={onNavigate} />;
             case 'alert':
                 return <AlertsWidget title={widget.name} alerts={widget.data as AlertData[]} />;
             default:

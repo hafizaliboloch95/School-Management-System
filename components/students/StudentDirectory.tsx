@@ -57,9 +57,17 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
     };
 
     const StatusChip: React.FC<{ status: string }> = ({ status }) => (
-        <span className={`px-2 py-1 text-xs font-medium rounded-full ${status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
+        <span className={`px-2 py-1 text-xs font-medium rounded-full capitalize ${status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
             {status}
         </span>
+    );
+    
+    // Helper component for mobile cards
+    const InfoItem: React.FC<{ label: string; value: string; }> = ({ label, value }) => (
+        <div>
+            <p className="text-xs text-gray-400">{label}</p>
+            <p className="font-semibold text-white truncate">{value}</p>
+        </div>
     );
 
     return (
@@ -140,28 +148,56 @@ const StudentDirectory: React.FC<StudentDirectoryProps> = ({ onViewStudent, onAd
                 </div>
             </div>
 
-            {/* Card list for mobile screens */}
-            <div className="md:hidden space-y-3">
+            {/* Card list for mobile screens - REFACTORED */}
+            <div className="md:hidden space-y-4">
                  {isLoading && Array.from({length: 5}).map((_, i) => (
-                    <div key={i} className="bg-gray-800 p-4 rounded-lg animate-pulse"><div className="h-24 bg-gray-700 rounded"></div></div>
-                 ))}
-                 {!isLoading && data?.students.map(student => (
-                    <div key={student.studentId} className="bg-gray-800 p-4 rounded-lg">
-                        <div className="flex items-center space-x-4">
-                            <img src={student.user.profile.photoUrl} alt={student.user.profile.fullName} className="w-12 h-12 rounded-full"/>
-                            <div className="flex-1">
-                                <h3 className="font-bold text-white">{student.user.profile.fullName}</h3>
-                                <p className="text-sm text-gray-400">{student.admissionNumber}</p>
+                    <div key={i} className="bg-gray-800 rounded-lg shadow-md animate-pulse">
+                        <div className="p-4">
+                            <div className="flex items-center space-x-4">
+                                <div className="w-16 h-16 rounded-full bg-gray-700"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 bg-gray-700 rounded w-3/4"></div>
+                                    <div className="h-3 bg-gray-700 rounded w-1/2"></div>
+                                    <div className="h-5 bg-gray-700 rounded w-1/4 mt-1"></div>
+                                </div>
                             </div>
-                            <div className="flex space-x-2">
-                                <button onClick={() => openQuickView(student)} className="text-gray-400 hover:text-white p-2 rounded-full bg-gray-700"><Icon name="eye" className="w-5 h-5"/></button>
-                                <button onClick={() => onViewStudent(student.studentId)} className="text-purple-400 hover:text-purple-300 p-2 rounded-full bg-gray-700"><Icon name="arrow-right" className="w-5 h-5"/></button>
+                            <div className="mt-4 pt-4 border-t border-gray-700 grid grid-cols-2 gap-2">
+                                <div className="space-y-1"><div className="h-2 bg-gray-700 rounded w-1/4"></div><div className="h-3 bg-gray-700 rounded w-3/4"></div></div>
+                                <div className="space-y-1"><div className="h-2 bg-gray-700 rounded w-1/4"></div><div className="h-3 bg-gray-700 rounded w-1/3"></div></div>
+                                <div className="space-y-1 col-span-2"><div className="h-2 bg-gray-700 rounded w-1/4"></div><div className="h-3 bg-gray-700 rounded w-full"></div></div>
                             </div>
                         </div>
-                         <div className="mt-3 text-sm flex justify-between items-center">
-                             <p><span className="text-gray-400">Class:</span> {student.className}-{student.sectionName}</p>
-                             <StatusChip status={student.status} />
-                         </div>
+                        <div className="p-2 bg-gray-900/50 grid grid-cols-2 gap-2">
+                            <div className="h-8 bg-gray-700 rounded-md"></div>
+                            <div className="h-8 bg-gray-700 rounded-md"></div>
+                        </div>
+                    </div>
+                 ))}
+                 {!isLoading && data?.students.map(student => (
+                    <div key={student.studentId} className="bg-gray-800 rounded-lg shadow-md overflow-hidden">
+                        <div className="p-4">
+                            <div className="flex items-start space-x-4">
+                                <img src={student.user.profile.photoUrl} alt={student.user.profile.fullName} className="w-16 h-16 rounded-full border-2 border-purple-500"/>
+                                <div className="flex-1">
+                                    <h3 className="text-lg font-bold text-white">{student.user.profile.fullName}</h3>
+                                    <p className="text-sm text-gray-400">Adm. No: {student.admissionNumber}</p>
+                                    <div className="mt-1"><StatusChip status={student.status} /></div>
+                                </div>
+                            </div>
+                            <div className="mt-4 pt-4 border-t border-gray-700 grid grid-cols-2 gap-3 text-sm">
+                                <InfoItem label="Class" value={`${student.className}-${student.sectionName}`} />
+                                <InfoItem label="Roll No." value={student.rollNumber.toString()} />
+                                <InfoItem label="Parent" value={student.parents.find(p=>p.isPrimaryContact)?.user.profile.fullName || 'N/A'} />
+                            </div>
+                        </div>
+                        <div className="p-2 bg-gray-900/50 grid grid-cols-2 gap-2">
+                            <Button size="sm" variant="secondary" onClick={() => openQuickView(student)} className="!w-full">
+                                <Icon name="eye" className="w-4 h-4 mr-2" /> Quick View
+                            </Button>
+                            <Button size="sm" onClick={() => onViewStudent(student.studentId)} className="!w-full">
+                                View Profile <Icon name="arrow-right" className="w-4 h-4 ml-2" />
+                            </Button>
+                        </div>
                     </div>
                  ))}
             </div>

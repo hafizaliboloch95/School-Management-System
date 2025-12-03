@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
-import { User, UserRole } from '../../types';
+import { User, UserRole, MainView } from '../../types';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import StudentDirectory from '../students/StudentDirectory';
@@ -19,6 +20,8 @@ import SecurityDashboard from '../security/SecurityDashboard';
 import IntegrationsDashboard from '../integrations/IntegrationsDashboard';
 import GamificationDashboard from '../gamification/GamificationDashboard';
 import TestingDashboard from '../testing/TestingDashboard';
+import TransportDashboard from '../transport/TransportDashboard';
+import HostelDashboard from '../hostel/HostelDashboard';
 import * as feeService from '../../services/feeService';
 import * as attendanceService from '../../services/attendanceService';
 import * as examService from '../../services/examService';
@@ -28,7 +31,6 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
-type MainView = 'dashboard' | 'students' | 'academics' | 'attendance' | 'finance' | 'hr' | 'library' | 'communication' | 'exams' | 'analytics' | 'security' | 'integrations' | 'gamification' | 'testing';
 type StudentSubView = 'directory' | 'profile' | 'register';
 
 const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
@@ -118,7 +120,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
                 // Special parent dashboard view could go here, for now showing student profile
                 return <StudentProfile studentId={activeChildId} onBack={() => {}} isParentView={true} />;
             }
-            return <MainDashboard user={user} />;
+            return <MainDashboard user={user} userContext={userContext} onNavigate={setMainView} />;
         case 'communication':
             return <CommunicationDashboard />;
         case 'students':
@@ -138,20 +140,24 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
         case 'analytics':
             return isAdmin ? <AnalyticsDashboard /> : null;
         case 'security':
-            return isAdmin ? <SecurityDashboard /> : null;
+            return isAdmin ? <SecurityDashboard user={user} /> : null;
         case 'integrations':
             return isAdmin ? <IntegrationsDashboard /> : null;
         case 'gamification':
             return <GamificationDashboard />;
         case 'testing':
             return isAdmin ? <TestingDashboard /> : null;
+        case 'transport':
+            return <TransportDashboard />;
+        case 'hostel':
+            return <HostelDashboard />;
         default:
-            return <MainDashboard user={user} />;
+            return <MainDashboard user={user} userContext={userContext} onNavigate={setMainView} />;
     }
   }
 
   const NavLink: React.FC<{
-    iconName: 'home' | 'user' | 'calendar' | 'clock' | 'dollar-sign' | 'briefcase' | 'book-open' | 'megaphone' | 'award' | 'trending-up' | 'shield' | 'zap' | 'star' | 'vial';
+    iconName: 'home' | 'user' | 'calendar' | 'clock' | 'dollar-sign' | 'briefcase' | 'book-open' | 'megaphone' | 'award' | 'trending-up' | 'shield' | 'zap' | 'star' | 'vial' | 'bus' | 'building';
     label: string;
     viewName: MainView;
   }> = ({ iconName, label, viewName }) => {
@@ -205,7 +211,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             <h1 className="text-2xl font-bold text-white">SMS</h1>
             <p className="text-sm text-purple-400">School Management</p>
         </div>
-        <nav className="flex-1 space-y-2">
+        <nav className="flex-1 space-y-2 overflow-y-auto">
             <NavLink iconName="home" label="Dashboard" viewName="dashboard" />
             <NavLink iconName="megaphone" label="Communication" viewName="communication" />
             <NavLink iconName="star" label="Gamification" viewName="gamification" />
@@ -220,6 +226,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             { isAdmin && <NavLink iconName="briefcase" label="Human Resources" viewName="hr" />}
             
             <NavLink iconName="book-open" label="Library" viewName="library" />
+            <NavLink iconName="bus" label="Transport" viewName="transport" />
+            <NavLink iconName="building" label="Hostel" viewName="hostel" />
             
             { isAdmin && <NavLink iconName="trending-up" label="Analytics" viewName="analytics" />}
             { isAdmin && <NavLink iconName="shield" label="Security" viewName="security" />}
@@ -239,7 +247,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             </Button>
         </div>
       </aside>
-      <div className="flex-1 flex flex-col relative">
+      <div className="flex-1 flex flex-col relative h-screen">
         <header className="md:hidden bg-gray-800 p-4 flex justify-between items-center sticky top-0 z-10">
             <button onClick={() => setIsSidebarOpen(true)}>
                 <Icon name="menu" className="w-6 h-6" />
@@ -262,7 +270,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
             <Icon name="cpu" className="w-8 h-8"/>
         </button>
 
-        {isBotOpen && <SchoolBot userContext={userContext} onClose={() => setIsBotOpen(false)} />}
+        {isBotOpen && <SchoolBot userContext={userContext} onClose={() => setIsBotOpen(false)} onNavigate={setMainView} />}
       </div>
     </div>
   );

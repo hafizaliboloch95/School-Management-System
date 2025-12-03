@@ -1,3 +1,4 @@
+
 import { faker } from 'https://cdn.skypack.dev/@faker-js/faker';
 import {
     UserRole,
@@ -120,10 +121,10 @@ const getSchoolAdminDashboard = (): DashboardLayoutResponse => {
             type: 'quick_action',
             position: { x: 6, y: 6, w: 3, h: 5 },
             data: [
-                { label: 'New Admission', icon: 'user', action: 'navigate:students/register' },
+                { label: 'Student Directory', icon: 'user', action: 'navigate:students' },
                 { label: 'Send Announcement', icon: 'megaphone', action: 'open:announcement-modal' },
-                { label: 'Collect Fees', icon: 'receipt', action: 'navigate:finance/collection' },
-                { label: 'Add Staff', icon: 'file-plus', action: 'navigate:hr/add' },
+                { label: 'Collect Fees', icon: 'receipt', action: 'navigate:finance' },
+                { label: 'Add Staff', icon: 'file-plus', action: 'navigate:hr' },
             ]
         },
         {

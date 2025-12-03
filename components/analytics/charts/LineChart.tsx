@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useMemo } from 'react';
 import { PerformanceHistory } from '../../../types';
 
@@ -15,8 +16,8 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
         padding: 40,
     };
 
-    const { points, path, xTicks, yTicks } = useMemo(() => {
-        if (!data || data.length === 0) return { points: [], path: '', xTicks: [], yTicks: [] };
+    const { points, historyPath, predictionPath, xTicks, yTicks } = useMemo(() => {
+        if (!data || data.length === 0) return { points: [], historyPath: '', predictionPath: '', xTicks: [], yTicks: [] };
 
         const maxX = data.length - 1;
         const minVal = 0;
@@ -31,11 +32,22 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
             original: d,
         }));
 
-        const path = points.map((p, i) => (i === 0 ? 'M' : 'L') + `${p.x} ${p.y}`).join(' ');
+        // Split paths: Historical (solid) vs Prediction (dashed)
+        // Assuming the last point is always the "Prediction" based on data structure
+        const historyPoints = points.slice(0, points.length - 1);
+        const predictionPoint = points[points.length - 1];
+        const lastHistoryPoint = points[points.length - 2];
+
+        const historyPath = historyPoints.map((p, i) => (i === 0 ? 'M' : 'L') + `${p.x} ${p.y}`).join(' ');
+        
+        let predictionPath = '';
+        if (lastHistoryPoint && predictionPoint) {
+            predictionPath = `M${lastHistoryPoint.x} ${lastHistoryPoint.y} L${predictionPoint.x} ${predictionPoint.y}`;
+        }
 
         const xTicks = data.map((d, i) => ({
             x: getX(i),
-            label: d.label,
+            label: d.label === 'Prediction' ? 'Proj.' : d.label, // Shorten for axis
         }));
 
         const yTicks = Array.from({ length: 6 }, (_, i) => {
@@ -46,7 +58,7 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
             };
         });
 
-        return { points, path, xTicks, yTicks };
+        return { points, historyPath, predictionPath, xTicks, yTicks };
     }, [data, width, height, padding]);
     
     const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -54,6 +66,7 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
         const rect = svgRef.current.getBoundingClientRect();
         const x = e.clientX - rect.left;
         
+        // Find closest point
         const closestPoint = points.reduce((closest, point) => {
             const dist = Math.abs(point.x - x);
             return dist < Math.abs(closest.x - x) ? point : closest;
@@ -68,8 +81,8 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
         <div className="relative w-full h-full" onMouseLeave={() => setTooltip(null)}>
             <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-full" onMouseMove={handleMouseMove}>
                 {/* Axes */}
-                <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#4b5563" />
-                <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#4b5563" />
+                <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#4b5563" strokeWidth="1" />
+                <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#4b5563" strokeWidth="1" />
 
                 {/* Ticks */}
                 {xTicks.map(tick => (
@@ -86,8 +99,11 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
                     </g>
                 ))}
                 
-                {/* Line */}
-                <path d={path} fill="none" stroke="#a78bfa" strokeWidth="2" />
+                {/* Historical Line (Solid Purple) */}
+                <path d={historyPath} fill="none" stroke="#8b5cf6" strokeWidth="2" />
+                
+                {/* Prediction Line (Dashed Yellow/Orange) */}
+                <path d={predictionPath} fill="none" stroke="#facc15" strokeWidth="2" strokeDasharray="5,5" />
 
                 {/* Points */}
                 {points.map((p, i) => {
@@ -101,31 +117,32 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
                             fill={isPrediction ? '#facc15' : '#8b5cf6'}
                             stroke={isPrediction ? '#facc15' : '#8b5cf6'}
                             strokeWidth="2"
+                            className="transition-all duration-200 hover:r-6"
                         />
                     );
                 })}
 
-                {/* Tooltip Indicator */}
+                {/* Tooltip Indicator Line */}
                 {tooltip && (
-                    <g>
-                        <line x1={tooltip.x} y1={padding} x2={tooltip.x} y2={height - padding} stroke="#a78bfa" strokeDasharray="4" />
-                        <circle cx={tooltip.x} cy={tooltip.y} r="6" fill="#a78bfa" stroke="white" strokeWidth="2" />
+                    <g pointerEvents="none">
+                        <line x1={tooltip.x} y1={padding} x2={tooltip.x} y2={height - padding} stroke="rgba(255,255,255,0.2)" strokeDasharray="2" />
+                        <circle cx={tooltip.x} cy={tooltip.y} r="6" fill={tooltip.value.label === 'Prediction' ? '#facc15' : '#8b5cf6'} stroke="white" strokeWidth="2" />
                     </g>
                 )}
             </svg>
             
-             {/* Tooltip */}
+             {/* Tooltip Popup */}
             {tooltip && (
                 <div
-                    className="absolute p-2 text-xs text-white bg-gray-900 border border-gray-600 rounded-md shadow-lg pointer-events-none"
+                    className="absolute p-2 text-xs text-white bg-gray-900/90 border border-gray-700 rounded-md shadow-xl pointer-events-none z-10 backdrop-blur-sm"
                     style={{
                         left: tooltip.x,
                         top: tooltip.y,
-                        transform: `translate(-50%, -120%)`,
+                        transform: `translate(-50%, -130%)`,
                     }}
                 >
-                    <p className="font-bold">{tooltip.value.label}</p>
-                    <p>Score: <span className="text-purple-300">{tooltip.value.score}%</span></p>
+                    <p className="font-bold text-gray-200">{tooltip.value.label}</p>
+                    <p>Score: <span className={tooltip.value.label === 'Prediction' ? 'text-yellow-400 font-bold' : 'text-purple-300 font-bold'}>{tooltip.value.score}%</span></p>
                 </div>
             )}
         </div>

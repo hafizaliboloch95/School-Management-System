@@ -46,7 +46,8 @@ const Payslip: React.FC<PayslipProps> = ({ entry }) => {
                         <tbody>
                             <tr className="border-b"><td className="p-2">Earned Basic Salary</td><td className="p-2 text-right">₹{currencyFormatter.format(basicSalary)}</td></tr>
                             {Object.entries(allowancesBreakdown).map(([key, value]) => (
-                                <tr key={key} className="border-b"><td className="p-2 capitalize">{key}</td><td className="p-2 text-right">₹{currencyFormatter.format(value)}</td></tr>
+                                // FIX: Cast value to number as Object.entries infers it as unknown.
+                                <tr key={key} className="border-b"><td className="p-2 capitalize">{key}</td><td className="p-2 text-right">₹{currencyFormatter.format(value as number)}</td></tr>
                             ))}
                         </tbody>
                         <tfoot className="font-bold bg-gray-50">
@@ -60,7 +61,8 @@ const Payslip: React.FC<PayslipProps> = ({ entry }) => {
                     <table className="w-full text-sm">
                          <tbody>
                             {Object.entries(deductionsBreakdown).map(([key, value]) => (
-                                <tr key={key} className="border-b"><td className="p-2 uppercase">{key}</td><td className="p-2 text-right">₹{currencyFormatter.format(value)}</td></tr>
+                                // FIX: Cast value to number as Object.entries infers it as unknown.
+                                <tr key={key} className="border-b"><td className="p-2 uppercase">{key}</td><td className="p-2 text-right">₹{currencyFormatter.format(value as number)}</td></tr>
                             ))}
                         </tbody>
                         <tfoot className="font-bold bg-gray-50">

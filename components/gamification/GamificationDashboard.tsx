@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import * as gamificationService from '../../services/gamificationService';
 import { GamificationData } from '../../types';
@@ -18,6 +19,27 @@ const GamificationDashboard: React.FC = () => {
         fetchData();
     }, []);
 
+    const handleCompleteChallenge = (challengeId: string) => {
+        if (!data) return;
+        const challenge = data.challenges.find(c => c.id === challengeId);
+        if (!challenge) return;
+
+        setData(prev => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                profile: {
+                    ...prev.profile,
+                    points: prev.profile.points + challenge.points,
+                    xp: prev.profile.xp + challenge.points
+                },
+                challenges: prev.challenges.map(c => 
+                    c.id === challengeId ? { ...c, isCompleted: true } : c
+                )
+            };
+        });
+    };
+
     if (isLoading || !data) {
         return <div className="text-center p-10">Loading Gamification Dashboard...</div>;
     }
@@ -26,6 +48,16 @@ const GamificationDashboard: React.FC = () => {
 
     return (
         <div className="space-y-6">
+             <style>{`
+                @keyframes pop-in {
+                    0% { opacity: 0; transform: scale(0); }
+                    60% { transform: scale(1.2); }
+                    100% { opacity: 1; transform: scale(1); }
+                }
+                .animate-pop-in {
+                    animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+                }
+            `}</style>
             <h1 className="text-3xl font-bold">Your Learning Journey</h1>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -86,11 +118,14 @@ const GamificationDashboard: React.FC = () => {
                                         <p className="text-xs text-gray-400">{challenge.description}</p>
                                     </div>
                                     {challenge.isCompleted ? (
-                                        <span className="flex items-center text-green-400 text-sm font-semibold">
+                                        <span className="flex items-center text-green-400 text-sm font-semibold animate-pop-in">
                                             <Icon name="check-circle" className="w-5 h-5 mr-1" /> Completed
                                         </span>
                                     ) : (
-                                        <button className="bg-purple-600 text-white px-3 py-1 text-sm rounded-md hover:bg-purple-700">
+                                        <button 
+                                            onClick={() => handleCompleteChallenge(challenge.id)}
+                                            className="bg-purple-600 text-white px-3 py-1 text-sm rounded-md hover:bg-purple-700 active:scale-95 transition-transform"
+                                        >
                                             + {challenge.points} XP
                                         </button>
                                     )}

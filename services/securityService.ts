@@ -1,3 +1,4 @@
+
 import { faker } from 'https://cdn.skypack.dev/@faker-js/faker';
 import { ActiveSession, AuditLogEntry, UserRole } from '../types';
 import { delay } from '../utils/delay';
@@ -16,6 +17,7 @@ const populateInitialData = () => {
         };
         mockSessions.push({
             id: `session-${i}`,
+            userId: `user-${i}`,
             user,
             ipAddress: faker.internet.ip(),
             device: `${faker.helpers.arrayElement(['Chrome', 'Firefox', 'Safari'])} on ${faker.helpers.arrayElement(['Windows', 'macOS', 'Linux'])}`,
@@ -45,10 +47,34 @@ const populateInitialData = () => {
     mockLogs.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 };
 
-export const getActiveSessions = async (): Promise<ActiveSession[]> => {
+export const getActiveSessions = async (currentUserId?: string): Promise<ActiveSession[]> => {
     populateInitialData();
     await delay(500);
-    return JSON.parse(JSON.stringify(mockSessions));
+    
+    let sessions = JSON.parse(JSON.stringify(mockSessions));
+
+    if (currentUserId) {
+        // Mocking a current session for the logged-in user if not already present
+        const hasCurrent = sessions.some((s: ActiveSession) => s.userId === currentUserId);
+        if (!hasCurrent) {
+             const mySession: ActiveSession = {
+                id: 'session-current',
+                userId: currentUserId,
+                user: {
+                    name: 'You',
+                    role: UserRole.SCHOOL_ADMIN
+                },
+                ipAddress: '127.0.0.1',
+                device: 'Chrome on Windows (Current Session)',
+                location: 'Localhost',
+                loginTime: new Date().toISOString(),
+                isCurrent: true
+            };
+            sessions.unshift(mySession);
+        }
+    }
+    
+    return sessions;
 };
 
 export const terminateSession = async (sessionId: string): Promise<{ success: boolean }> => {

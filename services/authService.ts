@@ -1,3 +1,4 @@
+
 import { User, SessionInfo, UserRole, UserStatus } from '../types';
 
 // --- MOCK DATABASE ---
@@ -75,6 +76,24 @@ const getInitialMockUsers = (): User[] => [
         { id: 'stu-25', name: 'David Parent', class: 'Grade 11-B' },
       ],
     },
+  },
+  {
+    id: '5',
+    username: 'active_teacher',
+    email: 'sarah@school.com',
+    role: UserRole.TEACHER,
+    status: UserStatus.ACTIVE,
+    lastLogin: null,
+    failedLoginAttempts: 0,
+    lockoutUntil: null,
+    profile: {
+      fullName: 'Sarah Teacher',
+      photoUrl: 'https://i.pravatar.cc/150?u=sarah',
+      phone: '555-010-2020',
+      address: 'Faculty Block B, Campus',
+      dateOfBirth: '1988-04-12',
+    },
+    isMfaEnabled: true,
   },
 ];
 
@@ -176,6 +195,12 @@ export const verifyMfa = async (user: User, code: string, remember: boolean): Pr
     
     const session = createSession(user, remember);
     return { success: true, message: "Verification successful!", session };
+};
+
+export const resendMfaCode = async (email: string): Promise<{ success: boolean; message: string }> => {
+    await delay(1000);
+    console.log(`MFA code resent to ${email}: ${MOCK_MFA_CODE}`);
+    return { success: true, message: "Verification code has been resent." };
 };
 
 export const logout = (): void => {

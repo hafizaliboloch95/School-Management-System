@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Integration, IntegrationCategory } from '../../types';
 import * as integrationsService from '../../services/integrationsService';
@@ -50,7 +51,8 @@ const IntegrationsDashboard: React.FC = () => {
                 <div key={category}>
                     <h2 className="text-xl font-semibold mb-4 text-purple-300">{category}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {items.map(integration => (
+                        {/* FIX: Cast items to Integration[] as Object.entries infers it as unknown. */}
+                        {(items as Integration[]).map(integration => (
                             <IntegrationCard
                                 key={integration.id}
                                 integration={integration}

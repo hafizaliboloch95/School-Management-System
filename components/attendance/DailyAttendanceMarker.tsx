@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect, useCallback } from 'react';
 import * as attendanceService from '../../services/attendanceService';
 import * as academicService from '../../services/academicService';
@@ -12,6 +11,7 @@ const statusConfig = {
     [AttendanceStatus.ABSENT]: { text: 'A', color: 'bg-red-500 hover:bg-red-600', selectedColor: 'bg-red-600 ring-2 ring-red-400' },
     [AttendanceStatus.LATE]: { text: 'L', color: 'bg-yellow-500 hover:bg-yellow-600', selectedColor: 'bg-yellow-600 ring-2 ring-yellow-400' },
     [AttendanceStatus.HALF_DAY]: { text: 'H', color: 'bg-orange-500 hover:bg-orange-600', selectedColor: 'bg-orange-600 ring-2 ring-orange-400' },
+    [AttendanceStatus.ON_LEAVE]: { text: 'OL', color: 'bg-blue-500 hover:bg-blue-600', selectedColor: 'bg-blue-600 ring-2 ring-blue-400' },
 };
 
 const DailyAttendanceMarker: React.FC = () => {
@@ -122,7 +122,6 @@ const DailyAttendanceMarker: React.FC = () => {
                                 <td className="p-4">
                                     <div className="flex justify-center space-x-2">
                                         {Object.values(AttendanceStatus).map(status => {
-                                            if (status === AttendanceStatus.ON_LEAVE) return null;
                                             const config = statusConfig[status];
                                             const currentStatus = attendance[student.studentId]?.status;
                                             const isSelected = currentStatus === status;
@@ -131,6 +130,7 @@ const DailyAttendanceMarker: React.FC = () => {
                                                     key={status}
                                                     onClick={() => handleStatusChange(student.studentId, status)}
                                                     className={`w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-bold text-xs md:text-sm transition-all ${isSelected ? config.selectedColor : config.color}`}
+                                                    title={status.replace('_', ' ')}
                                                 >
                                                     {config.text}
                                                 </button>

@@ -1,11 +1,17 @@
+
 import React, { useState } from 'react';
 import Icon from '../common/Icon';
 import ActiveSessions from './ActiveSessions';
 import AuditLog from './AuditLog';
+import { User } from '../../types';
 
 type SecurityView = 'sessions' | 'logs';
 
-const SecurityDashboard: React.FC = () => {
+interface SecurityDashboardProps {
+    user: User;
+}
+
+const SecurityDashboard: React.FC<SecurityDashboardProps> = ({ user }) => {
     const [view, setView] = useState<SecurityView>('sessions');
 
     const renderContent = () => {
@@ -14,7 +20,7 @@ const SecurityDashboard: React.FC = () => {
                 return <AuditLog />;
             case 'sessions':
             default:
-                return <ActiveSessions />;
+                return <ActiveSessions currentUser={user} />;
         }
     };
 

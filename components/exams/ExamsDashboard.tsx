@@ -1,6 +1,8 @@
+
 import React, { useState } from 'react';
 import Icon from '../common/Icon';
 import ExamAnalytics from './ExamAnalytics';
+import QuestionBankManager from './QuestionBankManager';
 
 type ExamsView = 'analytics' | 'questionBank';
 
@@ -10,7 +12,7 @@ const ExamsDashboard: React.FC = () => {
     const renderContent = () => {
         switch (view) {
             case 'questionBank':
-                return <div className="text-center p-10">Question Bank Management coming soon.</div>;
+                return <QuestionBankManager />;
             case 'analytics':
             default:
                 return <ExamAnalytics />;

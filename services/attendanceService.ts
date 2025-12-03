@@ -97,6 +97,26 @@ export const markAttendance = async (sectionId: string, date: string, attendance
     return { success: true };
 };
 
+export const getStudentAttendanceHistory = async (studentId: string): Promise<(AttendanceRecord & { date: string })[]> => {
+    await populateInitialData();
+    await delay(600);
+    const history: (AttendanceRecord & { date: string })[] = [];
+    
+    Object.keys(mockAttendance).forEach(key => {
+        // key format is usually sectionId-YYYY-MM-DD. 
+        // We extract the date which is the last 10 characters.
+        const dateStr = key.slice(-10); 
+        const records = mockAttendance[key];
+        const studentRecord = records.find(r => r.studentId === studentId);
+        
+        if (studentRecord) {
+            history.push({ ...studentRecord, date: dateStr });
+        }
+    });
+    
+    return history.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+};
+
 export const getLeaveApplications = async (): Promise<LeaveApplication[]> => {
     await populateInitialData();
     await delay(600);

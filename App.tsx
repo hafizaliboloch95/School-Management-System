@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { AuthView, User, SessionInfo } from './types';
 import * as authService from './services/authService';
@@ -19,6 +20,8 @@ const App: React.FC = () => {
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [pendingMfaUser, setPendingMfaUser] = useState<User | null>(null);
+  // Persist "Remember Me" preference during MFA flow
+  const [rememberPreference, setRememberPreference] = useState(false);
 
   const [isTimeoutModalOpen, setIsTimeoutModalOpen] = useState(false);
   const [sessionCountdown, setSessionCountdown] = useState(0);
@@ -95,6 +98,7 @@ const App: React.FC = () => {
   }, [session, handleLogout]);
 
   const handleLogin = async (email: string, pass: string, remember: boolean) => {
+    setRememberPreference(remember);
     const result = await authService.login(email, pass, remember);
     if (result.success) {
       if (result.mfaRequired && result.user) {
@@ -110,7 +114,8 @@ const App: React.FC = () => {
   const handleMfaVerification = async (code: string) => {
     if (!pendingMfaUser) return { success: false, message: "No user found for MFA verification." };
     
-    const result = await authService.verifyMfa(pendingMfaUser, code, !!localStorage.getItem('session'));
+    // Use the stored preference instead of checking storage which might be empty during MFA
+    const result = await authService.verifyMfa(pendingMfaUser, code, rememberPreference);
     if (result.success && result.session) {
       setUser(pendingMfaUser);
       setSession(result.session);
@@ -120,11 +125,20 @@ const App: React.FC = () => {
     return { success: false, message: result.message };
   };
 
+  const handleResendMfa = async () => {
+      if (!pendingMfaUser) return { success: false, message: "No user found."};
+      return await authService.resendMfaCode(pendingMfaUser.email);
+  }
+
   const renderAuthView = () => {
     if (pendingMfaUser) {
         return (
             <AuthCard title="Two-Factor Authentication">
-                <MFAForm onVerify={handleMfaVerification} email={pendingMfaUser.email} />
+                <MFAForm 
+                    onVerify={handleMfaVerification} 
+                    onResend={handleResendMfa}
+                    email={pendingMfaUser.email} 
+                />
             </AuthCard>
         );
     }

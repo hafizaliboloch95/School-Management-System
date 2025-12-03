@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 import DailyAttendanceMarker from './DailyAttendanceMarker';
 import LeaveManager from './LeaveManager';
 import AttendanceAnalytics from './AttendanceAnalytics';
+import StudentAttendanceHistory from './StudentAttendanceHistory';
 import Icon from '../common/Icon';
 
-type AttendanceView = 'daily' | 'leaves' | 'analytics';
+type AttendanceView = 'daily' | 'leaves' | 'analytics' | 'history';
 
 const AttendanceDashboard: React.FC = () => {
     const [view, setView] = useState<AttendanceView>('analytics');
@@ -16,15 +17,18 @@ const AttendanceDashboard: React.FC = () => {
                 return <DailyAttendanceMarker />;
             case 'leaves':
                 return <LeaveManager />;
+            case 'history':
+                return <StudentAttendanceHistory />;
             case 'analytics':
             default:
                 return <AttendanceAnalytics />;
         }
     };
 
-    const tabs: { id: AttendanceView, name: string, icon: 'check-circle' | 'file-text' | 'pie-chart' }[] = [
+    const tabs: { id: AttendanceView, name: string, icon: 'check-circle' | 'file-text' | 'pie-chart' | 'user' }[] = [
         { id: 'analytics', name: 'Analytics', icon: 'pie-chart' },
         { id: 'daily', name: 'Daily Marking', icon: 'check-circle' },
+        { id: 'history', name: 'Student History', icon: 'user' },
         { id: 'leaves', name: 'Leave Management', icon: 'file-text' },
     ];
 
@@ -34,12 +38,12 @@ const AttendanceDashboard: React.FC = () => {
 
             <div className="bg-gray-800 rounded-lg">
                 <div className="border-b border-gray-700">
-                    <nav className="-mb-px flex space-x-6 p-4" aria-label="Tabs">
+                    <nav className="-mb-px flex space-x-6 p-4 overflow-x-auto" aria-label="Tabs">
                         {tabs.map(tab => (
                             <button
                                 key={tab.id}
                                 onClick={() => setView(tab.id)}
-                                className={`flex items-center space-x-2 rounded-md py-2 px-4 text-sm font-medium transition-colors ${
+                                className={`flex items-center space-x-2 rounded-md py-2 px-4 text-sm font-medium transition-colors whitespace-nowrap ${
                                     view === tab.id
                                         ? 'bg-purple-600/20 text-purple-300'
                                         : 'text-gray-400 hover:bg-gray-700/50 hover:text-gray-200'

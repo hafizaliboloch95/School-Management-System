@@ -1,3 +1,6 @@
+
+import React from 'react';
+
 export enum UserRole {
   SUPER_ADMIN = 'Super Admin',
   SCHOOL_ADMIN = 'School Admin',
@@ -6,6 +9,9 @@ export enum UserRole {
   PARENT = 'Parent',
   ACCOUNTANT = 'Accountant',
   LIBRARIAN = 'Librarian',
+  TRANSPORT_MANAGER = 'Transport Manager',
+  DRIVER = 'Driver',
+  HOSTEL_WARDEN = 'Hostel Warden',
 }
 
 export enum UserStatus {
@@ -13,6 +19,8 @@ export enum UserStatus {
   SUSPENDED = 'suspended',
   LOCKED = 'locked',
 }
+
+export type MainView = 'dashboard' | 'students' | 'academics' | 'attendance' | 'finance' | 'hr' | 'library' | 'communication' | 'exams' | 'analytics' | 'security' | 'integrations' | 'gamification' | 'testing' | 'transport' | 'hostel';
 
 export interface UserProfile {
   fullName: string;
@@ -556,7 +564,7 @@ export interface KpiData {
     value: string;
     change?: string;
     trend?: 'up' | 'down' | 'neutral';
-    icon: 'users' | 'dollar-sign' | 'check-circle' | 'briefcase' | 'trending-up' | 'alert-triangle';
+    icon: 'users' | 'dollar-sign' | 'check-circle' | 'briefcase' | 'trending-up' | 'alert-triangle' | 'bus' | 'map' | 'fuel' | 'tool' | 'alert-circle' | 'navigation' | 'map-pin' | 'building' | 'bed' | 'utensils' | 'coffee';
     color: 'blue' | 'green' | 'red' | 'purple' | 'yellow';
 }
 
@@ -631,6 +639,19 @@ export enum MessageType {
     VOICE = 'voice',
 }
 
+export interface SuggestedAction {
+    label: string;
+    type: 'navigate' | 'query';
+    value: string;
+}
+
+export interface ChatMessage {
+    id: string;
+    text: string;
+    sender: 'user' | 'bot';
+    suggestedActions?: SuggestedAction[];
+}
+
 export interface Message {
     id: string;
     senderId: string;
@@ -638,7 +659,7 @@ export interface Message {
     senderPhoto: string;
     timestamp: string;
     type: MessageType;
-    content: string; // For text, or URL for other types
+    content: string;
     fileName?: string;
     fileSize?: string;
     isRead: boolean;
@@ -775,16 +796,20 @@ export interface StudentPerformancePrediction {
 
 // --- AI & Virtual Assistant Types ---
 
-export interface ChatMessage {
+export interface ProactiveSuggestion {
     id: string;
-    text: string;
-    sender: 'user' | 'bot';
+    type: 'warning' | 'reminder' | 'tip' | 'insight';
+    title: string;
+    message: string;
+    action?: SuggestedAction;
+    priority: 'high' | 'medium' | 'low';
 }
 
 // --- Security & Compliance Types ---
 
 export interface ActiveSession {
   id: string;
+  userId: string;
   user: {
     name: string;
     role: UserRole;
@@ -793,6 +818,7 @@ export interface ActiveSession {
   device: string;
   location: string;
   loginTime: string;
+  isCurrent?: boolean;
 }
 
 export interface AuditLogEntry {
@@ -913,4 +939,171 @@ export interface TestRunReport {
         functions: number;
         lines: number;
     };
+}
+
+// --- Transport Management System Types ---
+
+export enum VehicleType {
+    BUS = 'bus',
+    VAN = 'van',
+    CAR = 'car',
+}
+
+export enum VehicleStatus {
+    ACTIVE = 'active',
+    MAINTENANCE = 'maintenance',
+    OUT_OF_SERVICE = 'out_of_service',
+    RETIRED = 'retired',
+}
+
+export interface Vehicle {
+    id: string;
+    vehicleNumber: string;
+    type: VehicleType;
+    model: string;
+    manufacturer: string;
+    seatingCapacity: number;
+    currentCapacityUsed: number;
+    fuelType: 'diesel' | 'petrol' | 'cng' | 'electric';
+    status: VehicleStatus;
+    gpsDeviceId: string;
+    photoUrl: string;
+    lastServiceDate: string;
+    nextServiceDate: string;
+    insuranceExpiryDate: string;
+    currentLocation?: { lat: number; lng: number }; // Real-time data
+    currentSpeed?: number; // Real-time data
+}
+
+export interface RouteStop {
+    id: string;
+    stopName: string;
+    address: string;
+    lat: number;
+    lng: number;
+    order: number;
+    arrivalTime: string; // "HH:MM"
+    pickupCount: number;
+    dropoffCount: number;
+}
+
+export interface TransportRoute {
+    id: string;
+    routeNumber: string;
+    routeName: string;
+    startLocation: string;
+    endLocation: string;
+    totalDistanceKm: number;
+    estimatedTimeMinutes: number;
+    stops: RouteStop[];
+    isActive: boolean;
+    assignedVehicleId?: string;
+    vehicleNumber?: string; // Denormalized
+}
+
+export interface Driver {
+    id: string;
+    userId: string;
+    user: User;
+    licenseNumber: string;
+    licenseExpiryDate: string;
+    experienceYears: number;
+    rating: number;
+    status: 'active' | 'on_leave' | 'suspended';
+    assignedRouteId?: string;
+    routeName?: string;
+}
+
+export interface TransportAnalyticsData {
+    totalVehicles: number;
+    activeRoutes: number;
+    studentsUsingTransport: number;
+    monthlyFuelCost: number;
+    avgMaintenanceCost: number;
+    onTimePerformance: number;
+    vehiclesInMaintenance: number;
+}
+
+// --- Hostel Management System Types ---
+
+export enum HostelType {
+    BOYS = 'boys',
+    GIRLS = 'girls',
+    STAFF = 'staff',
+    MIXED = 'mixed',
+}
+
+export interface Hostel {
+    id: string;
+    name: string;
+    code: string;
+    type: HostelType;
+    totalCapacity: number;
+    currentOccupancy: number;
+    wardenName: string;
+    contactPhone: string;
+}
+
+export interface HostelRoom {
+    id: string;
+    hostelId: string;
+    roomNumber: string;
+    floorNumber: number;
+    type: 'single' | 'double' | 'triple' | 'dormitory';
+    capacity: number;
+    currentOccupancy: number;
+    rent: number;
+    status: 'available' | 'full' | 'maintenance';
+    occupants?: { studentId: string; name: string }[]; // Denormalized
+}
+
+export interface HostelAllocation {
+    id: string;
+    studentId: string;
+    studentName: string; // Denormalized
+    hostelId: string;
+    roomId: string;
+    roomNumber: string; // Denormalized
+    bedId: string;
+    allocationDate: string;
+    status: 'active' | 'checked_out';
+}
+
+export interface MessMenuDay {
+    day: string; // Monday, Tuesday...
+    breakfast: string[];
+    lunch: string[];
+    snacks: string[];
+    dinner: string[];
+}
+
+export interface VisitorLogEntry {
+    id: string;
+    visitorName: string;
+    studentId: string;
+    studentName: string; // Denormalized
+    relation: string;
+    checkInTime: string; // ISO string
+    checkOutTime?: string; // ISO string
+    purpose: string;
+}
+
+export interface MaintenanceRequest {
+    id: string;
+    hostelId: string;
+    roomNumber: string;
+    issueType: string;
+    description: string;
+    priority: 'low' | 'medium' | 'high' | 'urgent';
+    status: 'pending' | 'in_progress' | 'completed';
+    reportedDate: string;
+}
+
+export interface HostelAnalyticsData {
+    totalCapacity: number;
+    currentOccupancy: number;
+    occupancyRate: number;
+    studentsPresentToday: number;
+    pendingMaintenance: number;
+    activeVisitors: number;
 }

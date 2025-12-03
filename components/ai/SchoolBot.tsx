@@ -1,14 +1,16 @@
+
 import React, { useState, useEffect, useRef } from 'react';
-import { ChatMessage } from '../../types';
+import { ChatMessage, SuggestedAction, MainView } from '../../types';
 import * as aiService from '../../services/aiService';
 import Icon from '../common/Icon';
 
 interface SchoolBotProps {
   userContext: string;
   onClose: () => void;
+  onNavigate?: (view: MainView) => void;
 }
 
-const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
+const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose, onNavigate }) => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -18,8 +20,8 @@ const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
         // Initial greeting from the bot
         const startConversation = async () => {
             setIsLoading(true);
-            const greeting = await aiService.getBotResponse('hello', userContext);
-            setMessages([{ id: '0', text: greeting, sender: 'bot' }]);
+            const response = await aiService.getBotResponse('hello', userContext);
+            setMessages([{ id: '0', text: response.text, sender: 'bot', suggestedActions: response.suggestedActions }]);
             setIsLoading(false);
         };
         startConversation();
@@ -29,12 +31,12 @@ const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isLoading]);
 
-    const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
+    const handleSend = async (text: string = input) => {
+        if (!text.trim() || isLoading) return;
 
         const userMessage: ChatMessage = {
             id: Date.now().toString(),
-            text: input,
+            text: text,
             sender: 'user',
         };
 
@@ -42,12 +44,13 @@ const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
         setInput('');
         setIsLoading(true);
 
-        const botResponseText = await aiService.getBotResponse(input, userContext);
+        const botResponse = await aiService.getBotResponse(text, userContext);
         
         const botMessage: ChatMessage = {
             id: (Date.now() + 1).toString(),
-            text: botResponseText,
+            text: botResponse.text,
             sender: 'bot',
+            suggestedActions: botResponse.suggestedActions
         };
         
         setMessages(prev => [...prev, botMessage]);
@@ -59,14 +62,39 @@ const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
             handleSend();
         }
     };
+
+    const handleActionClick = (action: SuggestedAction) => {
+        if (action.type === 'navigate' && onNavigate) {
+            onNavigate(action.value as MainView);
+            onClose(); // Close bot after navigation
+        } else if (action.type === 'query') {
+            handleSend(action.value);
+        }
+    };
     
     const MessageBubble: React.FC<{ msg: ChatMessage }> = ({ msg }) => {
         const isBot = msg.sender === 'bot';
         return (
              <div className={`flex items-start gap-3 ${isBot ? '' : 'justify-end'}`}>
                  {isBot && <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center flex-shrink-0"><Icon name="cpu" className="w-5 h-5"/></div>}
-                <div className={`p-3 rounded-2xl max-w-sm md:max-w-md text-sm ${isBot ? 'bg-gray-700 text-gray-200 rounded-bl-none' : 'bg-purple-600 text-white rounded-br-none'}`}>
-                   {msg.text}
+                <div className={`flex flex-col max-w-sm md:max-w-md ${isBot ? '' : 'items-end'}`}>
+                    <div className={`p-3 rounded-2xl text-sm ${isBot ? 'bg-gray-700 text-gray-200 rounded-bl-none' : 'bg-purple-600 text-white rounded-br-none'}`}>
+                       {msg.text}
+                    </div>
+                    {isBot && msg.suggestedActions && msg.suggestedActions.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            {msg.suggestedActions.map((action, idx) => (
+                                <button 
+                                    key={idx}
+                                    onClick={() => handleActionClick(action)}
+                                    className="text-xs bg-gray-800 border border-purple-500/50 hover:bg-purple-600/20 text-purple-300 px-3 py-1.5 rounded-full transition-colors flex items-center"
+                                >
+                                    {action.label}
+                                    {action.type === 'navigate' && <Icon name="arrow-right" className="w-3 h-3 ml-1" />}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         )
@@ -124,7 +152,7 @@ const SchoolBot: React.FC<SchoolBotProps> = ({ userContext, onClose }) => {
                             disabled={isLoading}
                         />
                         <button 
-                            onClick={handleSend}
+                            onClick={() => handleSend()}
                             disabled={isLoading || !input.trim()}
                             className="bg-purple-600 hover:bg-purple-700 text-white rounded-full p-3 disabled:bg-gray-600"
                         >

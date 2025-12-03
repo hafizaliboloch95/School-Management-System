@@ -1,3 +1,4 @@
+
 import { faker } from 'https://cdn.skypack.dev/@faker-js/faker';
 import {
     Exam,
@@ -121,10 +122,68 @@ export const getExams = async (): Promise<Exam[]> => {
     return JSON.parse(JSON.stringify(mockExams));
 };
 
+export const createExam = async (examData: Omit<Exam, 'id'>): Promise<Exam> => {
+    await delay(600);
+    const newExam = {
+        ...examData,
+        id: `exam-${Date.now()}`,
+    };
+    mockExams.unshift(newExam);
+    return newExam;
+};
+
+export const updateExam = async (exam: Exam): Promise<Exam> => {
+    await delay(500);
+    const index = mockExams.findIndex(e => e.id === exam.id);
+    if (index !== -1) {
+        mockExams[index] = exam;
+        return exam;
+    }
+    throw new Error("Exam not found");
+};
+
+export const deleteExam = async (examId: string): Promise<void> => {
+    await delay(500);
+    mockExams = mockExams.filter(e => e.id !== examId);
+    delete mockQuestions[examId];
+};
+
 export const getQuestionBankForExam = async (examId: string): Promise<Question[]> => {
     await populateInitialData();
     await delay(700);
-    return mockQuestions[examId] || [];
+    return mockQuestions[examId] ? JSON.parse(JSON.stringify(mockQuestions[examId])) : [];
+};
+
+export const addQuestion = async (examId: string, questionData: Omit<Question, 'id'>): Promise<Question> => {
+    await delay(500);
+    if (!mockQuestions[examId]) mockQuestions[examId] = [];
+    
+    const newQuestion: Question = {
+        ...questionData,
+        id: `q-${examId}-${Date.now()}`,
+        examId: examId,
+    };
+    
+    mockQuestions[examId].push(newQuestion);
+    return newQuestion;
+};
+
+export const updateQuestion = async (question: Question): Promise<Question> => {
+    await delay(500);
+    const examId = question.examId;
+    if (!mockQuestions[examId]) throw new Error("Exam not found");
+    
+    const index = mockQuestions[examId].findIndex(q => q.id === question.id);
+    if (index === -1) throw new Error("Question not found");
+    
+    mockQuestions[examId][index] = question;
+    return question;
+};
+
+export const deleteQuestion = async (questionId: string, examId: string): Promise<void> => {
+    await delay(500);
+    if (!mockQuestions[examId]) return;
+    mockQuestions[examId] = mockQuestions[examId].filter(q => q.id !== questionId);
 };
 
 export const getReportCardData = async (examId: string, studentId: string): Promise<ReportCardData | null> => {
